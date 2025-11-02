@@ -15,6 +15,7 @@ import {
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { MainProvider } from '@/provider';
+import { View } from 'react-native';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -43,10 +44,12 @@ export default function RootLayout() {
 
   return (
     <MainProvider>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      </Stack>
-      <StatusBar style="auto" />
+      <View className="flex-1 bg-background">
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="(tabs)" />
+        </Stack>
+        <StatusBar style="dark" />
+      </View>
     </MainProvider>
   );
 }

@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { QueryProvider } from './QueryProvider';
-// import Toast from 'react-native-toast-message';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 interface MainProviderProps {
     children: ReactNode;
@@ -8,9 +8,10 @@ interface MainProviderProps {
 
 export function MainProvider({ children }: MainProviderProps) {
     return (
-        <QueryProvider>
-            {children}
-            {/* <Toast /> */}
-        </QueryProvider>
+        <SafeAreaProvider>
+            <QueryProvider>
+                {children}
+            </QueryProvider>
+        </SafeAreaProvider>
     );
 }
