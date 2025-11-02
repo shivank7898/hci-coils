@@ -37,6 +37,16 @@ module.exports = {
         '5xl': ['3rem', { lineHeight: '1.2' }],             // 48px
         '6xl': ['3.75rem', { lineHeight: '1.2' }],          // 60px
       },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',      // Small - buttons, inputs
+        'md': '8px',      // Medium - cards, containers
+        'lg': '12px',     // Large - modals, sheets
+        'xl': '16px',     // Extra large - special cards
+        '2xl': '20px',    // Tab bar, featured cards
+        '3xl': '24px',    // Hero sections
+        'full': '9999px', // Pills, circular buttons
+      },
     },
   },
   plugins: [],
