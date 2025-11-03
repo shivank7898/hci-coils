@@ -8,19 +8,25 @@ export default function MoreScreen() {
             id: 'profile',
             title: 'Profile',
             icon: 'person-outline',
-            route: '/profile',
+            route: '/(pages)/profile',
         },
         {
             id: 'about',
             title: 'About Us',
             icon: 'information-circle-outline',
-            route: '/about',
+            route: '/(pages)/about',
+        },
+        {
+            id: 'contact',
+            title: 'Contact Us',
+            icon: 'mail-outline',
+            route: '/(pages)/contact',
         },
         {
             id: 'gallery',
             title: 'Gallery',
             icon: 'images-outline',
-            route: '/gallery',
+            route: '/(pages)/gallery',
         },
     ];
 

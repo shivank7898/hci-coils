@@ -1,4 +1,4 @@
-import { CertCategory } from '@/components';
+import { CertCategory, PageHero } from '@/components';
 import { EU_CERTS, GOVT_CERTS, ISO_CERTS } from '@/constants';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
@@ -12,22 +12,14 @@ export default function AboutScreen() {
             showsVerticalScrollIndicator={false}
         >
             {/* Hero Section */}
-            {/* <View className="px-4 pt-6 pb-4">
-                <View className="items-center mb-6">
-                    <View className="w-16 h-16 rounded-full bg-accent/10 items-center justify-center mb-4">
-                        <Ionicons name="business" size={32} color="#3fbbc0" />
-                    </View>
-                    <Text className="font-heading text-heading text-2xl text-center mb-2">
-                        About HCI COILS
-                    </Text>
-                    <Text className="font-body text-muted text-center text-sm max-w-xs">
-                        Leading the industry in innovative cooling solutions
-                    </Text>
-                </View>
-            </View> */}
+            <PageHero
+                icon="business"
+                title="About HCI COILS"
+                subtitle="Leading the industry in innovative cooling solutions with excellence, quality, and customer satisfaction"
+            />
 
             {/* Our Story Section */}
-            <View className="px-4 mb-6 mt-6">
+            <View className="px-4 mb-6">
                 <View className="bg-surface rounded-xl p-5 border border-default/10">
                     <View className="flex-row items-center gap-2 mb-4">
                         <View className="w-8 h-8 rounded-lg bg-accent/10 items-center justify-center">
