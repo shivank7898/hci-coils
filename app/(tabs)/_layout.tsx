@@ -1,12 +1,19 @@
-import { Tabs } from 'expo-router';
-import { View, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
 import { AppHeader } from '@/components/AppHeader';
+import { Ionicons } from '@expo/vector-icons';
+import { Tabs } from 'expo-router';
+import { Image, StyleSheet, View } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function TabLayout() {
+  const insets = useSafeAreaInsets();
+
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-background">
+      <Image
+        source={require('@/assets/images/croppedLogo.png')}
+        resizeMode="contain"
+        className="object-cover max-w-24 max-h-10 mx-auto"
+      />
       <AppHeader onSearch={() => { }} />
 
       <Tabs
@@ -16,34 +23,27 @@ export default function TabLayout() {
           tabBarInactiveTintColor: '#999999',
           tabBarShowLabel: true,
           tabBarStyle: {
-            position: 'absolute',
-            bottom: 16,
-            left: 20,
-            right: 20,
             backgroundColor: '#ffffff',
-            borderRadius: 24,
-            height: 72,
-            paddingBottom: 12,
-            paddingTop: 12,
-            paddingHorizontal: 12,
-            borderTopWidth: 0,
+            height: 60 + insets.bottom,
+            paddingBottom: insets.bottom,
+            paddingTop: 8,
+            paddingHorizontal: 16,
+            borderTopWidth: 1,
+            borderTopColor: 'rgba(0,0,0,0.08)',
+            elevation: 8,
             shadowColor: '#000000',
-            shadowOffset: { width: 0, height: 10 },
-            shadowOpacity: 0.15,
-            shadowRadius: 20,
-            elevation: 15,
-            borderWidth: 1,
-            borderColor: 'rgba(0,0,0,0.05)',
+            shadowOffset: { width: 0, height: -2 },
+            shadowOpacity: 0.08,
+            shadowRadius: 8,
           },
           tabBarLabelStyle: {
-            fontSize: 10,
+            fontSize: 11,
             fontFamily: 'Roboto_500Medium',
             marginTop: 4,
             fontWeight: '500',
           },
           tabBarItemStyle: {
             paddingVertical: 4,
-            borderRadius: 16,
           },
         }}>
 
@@ -57,7 +57,6 @@ export default function TabLayout() {
                   name={focused ? 'home' : 'home-outline'}
                   size={24}
                   color={color}
-                  style={{ marginBottom: 2 }}
                 />
               </View>
             ),
@@ -74,7 +73,6 @@ export default function TabLayout() {
                   name={focused ? 'grid' : 'grid-outline'}
                   size={24}
                   color={color}
-                  style={{ marginBottom: 2 }}
                 />
               </View>
             ),
@@ -86,13 +84,10 @@ export default function TabLayout() {
           options={{
             title: '',
             tabBarIcon: ({ focused }) => (
-              <View className="-mt-10 items-center justify-center">
+              <View className="-mt-8 items-center justify-center">
                 <View style={styles.centerButton} className="bg-accent">
                   <Ionicons name="add" size={32} color="#ffffff" />
                 </View>
-                {focused && (
-                  <View className="absolute -bottom-1 w-1 h-1 rounded-full bg-accent" />
-                )}
               </View>
             ),
             tabBarLabel: () => null,
@@ -109,7 +104,6 @@ export default function TabLayout() {
                   name={focused ? 'cart' : 'cart-outline'}
                   size={24}
                   color={color}
-                  style={{ marginBottom: 2 }}
                 />
               </View>
             ),
@@ -123,10 +117,9 @@ export default function TabLayout() {
             tabBarIcon: ({ color, focused }) => (
               <View className="items-center justify-center">
                 <Ionicons
-                  name={focused ? 'menu' : 'menu-outline'}
+                  name={focused ? 'ellipsis-horizontal' : 'ellipsis-horizontal-outline'}
                   size={24}
                   color={color}
-                  style={{ marginBottom: 2 }}
                 />
               </View>
             ),
@@ -139,17 +132,15 @@ export default function TabLayout() {
 
 const styles = StyleSheet.create({
   centerButton: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     justifyContent: 'center',
     alignItems: 'center',
     shadowColor: '#3fbbc0',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.4,
-    shadowRadius: 12,
-    elevation: 10,
-    borderWidth: 4,
-    borderColor: '#ffffff',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
   },
 });
