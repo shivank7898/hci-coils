@@ -1,21 +1,21 @@
-import '../global.css';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
-import { useFonts } from 'expo-font';
+import { MainProvider } from '@/provider';
+import {
+  Raleway_400Regular,
+  Raleway_700Bold,
+} from '@expo-google-fonts/raleway';
 import {
   Roboto_400Regular,
   Roboto_500Medium,
   Roboto_700Bold,
 } from '@expo-google-fonts/roboto';
-import {
-  Raleway_400Regular,
-  Raleway_700Bold,
-} from '@expo-google-fonts/raleway';
+import { useFonts } from 'expo-font';
+import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { MainProvider } from '@/provider';
 import { View } from 'react-native';
+import 'react-native-reanimated';
+import '../global.css';
 
 SplashScreen.preventAutoHideAsync();
 
