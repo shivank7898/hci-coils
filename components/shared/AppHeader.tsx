@@ -1,11 +1,11 @@
 import { View } from 'react-native';
-import { SearchBar } from './SearchBar';
+import SearchBar from './SearchBar';
 
 interface AppHeaderProps {
     onSearch: (text: string) => void;
 }
 
-export function AppHeader({
+export default function AppHeader({
     onSearch,
 }: AppHeaderProps) {
     return (

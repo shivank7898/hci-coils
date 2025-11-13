@@ -1,9 +1,9 @@
 import { getProducts } from '@/api/queries';
+import { ProductCard } from '@/components/shared';
 import { Ionicons } from '@expo/vector-icons';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import React, { forwardRef, useCallback, useImperativeHandle } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
-import { ProductCard } from './ProductCard';
 
 export interface LatestProductsHandle {
   loadMore: () => void;
@@ -154,7 +154,7 @@ const LatestProducts = forwardRef<LatestProductsHandle>((props, ref) => {
               ]}
               description={item.description}
               image={item.image_url_thumbnail}
-              // price_formatted={item.price_formatted}
+              price_formatted={item.price_formatted}
               onView={() => handleViewProduct(item.id)}
               onAddToCart={() => handleAddToCart(item.id)}
             />
