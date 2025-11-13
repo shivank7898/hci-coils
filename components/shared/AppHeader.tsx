@@ -1,5 +1,5 @@
+import { SearchBar } from '@/components/shared';
 import { View } from 'react-native';
-import SearchBar from './SearchBar';
 
 interface AppHeaderProps {
     onSearch: (text: string) => void;

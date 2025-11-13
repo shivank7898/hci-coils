@@ -7,7 +7,7 @@ export default function PagesLayout() {
     const insets = useSafeAreaInsets();
 
     return (
-        <SafeAreaView edges={['top']} className={`flex-1 bg-background pb-${insets.bottom}`}>
+        <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: '#f5f5f5', paddingBottom: insets.bottom }}>
             <Image
                 source={require('@/assets/images/croppedLogo.png')}
                 resizeMode="contain"

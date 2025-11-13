@@ -1,13 +1,13 @@
-import { View, TextInput, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
+import { TextInput, TouchableOpacity, View } from 'react-native';
 
 interface SearchBarProps {
     placeholder?: string;
     onSearch?: (text: string) => void;
 }
 
-export function SearchBar({
+export default function SearchBar({
     placeholder = 'Search...',
     onSearch,
 }: SearchBarProps) {

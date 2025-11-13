@@ -1,4 +1,4 @@
-import { AppHeader } from '@/components/shared/AppHeader';
+import { AppHeader } from '@/components/shared';
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import { Image, StyleSheet, View } from 'react-native';
@@ -8,7 +8,7 @@ export default function TabLayout() {
   const insets = useSafeAreaInsets();
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-background">
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: '#f5f5f5' }}>
       <Image
         source={require('@/assets/images/croppedLogo.png')}
         resizeMode="contain"
