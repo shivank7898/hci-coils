@@ -1,4 +1,4 @@
-﻿import { CertCategory, PageHero } from '@/components';
+﻿import { CertCategory, PageHero } from '@/components/shared';
 import { EU_CERTS, GOVT_CERTS, ISO_CERTS } from '@/constants';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';

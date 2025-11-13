@@ -1,6 +1,6 @@
 import { apiRequest } from "@/helper/apiHelper";
 import { GetProductsParams, ProductsApiResponse } from "@/types";
-import { PRODUCTS } from "./endpoints";
+import { PRODUCTS_ENDPOINT } from "./endpoints";
 
 export const getProducts = async (params: GetProductsParams = {}) => {
     const queryParams = new URLSearchParams({
@@ -14,7 +14,7 @@ export const getProducts = async (params: GetProductsParams = {}) => {
     });
   
     const response = await apiRequest<ProductsApiResponse>({
-      url: `${PRODUCTS}?${queryParams.toString()}`,
+      url: `${PRODUCTS_ENDPOINT}?${queryParams.toString()}`,
       method: 'GET',
     });
   

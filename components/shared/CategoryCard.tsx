@@ -1,5 +1,5 @@
-import { View, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { Text, TouchableOpacity, View } from 'react-native';
 
 interface CategoryCardProps {
     title: string;
@@ -7,7 +7,7 @@ interface CategoryCardProps {
     onPress?: () => void;
 }
 
-export function CategoryCard({ title, icon = 'grid-outline', onPress }: CategoryCardProps) {
+export default function CategoryCard({ title, icon = 'grid-outline', onPress }: CategoryCardProps) {
     return (
         <TouchableOpacity
             onPress={onPress}

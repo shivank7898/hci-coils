@@ -13,7 +13,7 @@ interface ProductCardProps {
   onAddToCart: () => void;
 }
 
-export function ProductCard({
+export default function ProductCard({
   name,
   model,
   specs = [],
