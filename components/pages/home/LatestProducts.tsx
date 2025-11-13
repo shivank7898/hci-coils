@@ -48,8 +48,6 @@ const LatestProducts = forwardRef<LatestProductsHandle>((props, ref) => {
     }
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-  console.log(products, 'products');
-
   // Expose methods to parent
   useImperativeHandle(ref, () => ({
     loadMore,
