@@ -1,4 +1,5 @@
 import { CategoryCard, VideoHeader } from '@/components/shared';
+import { Category, PRODUCT_CATEGORIES } from '@/constants';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useRef } from 'react';
@@ -9,15 +10,9 @@ export default function HomeScreen() {
   const productsRef = useRef<LatestProductsHandle>(null);
   const isLoadingRef = useRef(false);
 
-  const categories = [
-    { id: '1', title: 'Cooling Coils', icon: 'snow-outline' },
-    { id: '2', title: 'Condensers Coils', icon: 'thermometer-outline' },
-    { id: '3', title: 'Heat Exchangers', icon: 'flame-outline' },
-    { id: '4', title: 'Custom Coils', icon: 'build-outline' },
-    { id: '5', title: 'Window AC', icon: 'home-outline' },
-  ];
+  const categories = PRODUCT_CATEGORIES.slice(0, 5);
 
-  const handleCategoryPress = (category: typeof categories[0]) => {
+  const handleCategoryPress = (category: Category) => {
     router.push('/categories');
   };
 

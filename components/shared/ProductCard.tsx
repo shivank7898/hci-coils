@@ -1,25 +1,22 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image, Text, TouchableOpacity, View } from 'react-native';
+// ... existing code ...
 
 interface ProductCardProps {
   id: number;
   name: string;
-  model?: string;
-  specs?: string[];
+  dimension_formatted?: string;
   description: string;
   image?: string;
-  price_formatted?: string;
   onView: () => void;
   onAddToCart: () => void;
 }
 
 export default function ProductCard({
   name,
-  model,
-  specs = [],
+  dimension_formatted,
   description,
   image,
-  price_formatted,
   onView,
   onAddToCart,
 }: ProductCardProps) {
@@ -51,36 +48,15 @@ export default function ProductCard({
 
       {/* Product Info */}
       <View className="p-3">
-        {/* Model Number */}
-        {model && (
-          <Text className="font-heading text-heading text-xl mb-1" numberOfLines={1}>
-            {model}
-          </Text>
-        )}
-
-        {/* Name */}
-        <Text className="font-body text-default text-xs mb-2" numberOfLines={1}>
-          {name}
+        {/* Dimension + Name */}
+        <Text className="font-subheading text-base mb-2" numberOfLines={1}>
+          {dimension_formatted ? `${dimension_formatted} ${name}` : name}
         </Text>
-
-        {/* Specs */}
-        {specs.slice(0, 2).map((spec, index) => (
-          <Text key={index} className="font-body text-default text-xs mb-1" numberOfLines={1}>
-            {spec}
-          </Text>
-        ))}
 
         {/* Description */}
-        <Text className="font-body text-default text-xs mt-2 mb-3" numberOfLines={2}>
+        <Text className="font-body text-default text-xs mb-3" numberOfLines={6}>
           {description}
         </Text>
-
-        {/* Price */}
-        {price_formatted && (
-          <Text className="font-heading text-accent text-base mb-3">
-            {price_formatted}
-          </Text>
-        )}
 
         {/* Add to Cart Button */}
         <TouchableOpacity

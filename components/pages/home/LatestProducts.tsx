@@ -48,6 +48,8 @@ const LatestProducts = forwardRef<LatestProductsHandle>((props, ref) => {
     }
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
+  console.log(products, 'products');
+
   // Expose methods to parent
   useImperativeHandle(ref, () => ({
     loadMore,
@@ -147,14 +149,9 @@ const LatestProducts = forwardRef<LatestProductsHandle>((props, ref) => {
             <ProductCard
               id={item.id}
               name={item.name}
-              model={item.sku}
-              specs={[
-                `Length: ${item.dimensions.length}`,
-                `Width: ${item.dimensions.width}`,
-              ]}
+              dimension_formatted={item.dimensions?.formatted}
               description={item.description}
               image={item.image_url_thumbnail}
-              price_formatted={item.price_formatted}
               onView={() => handleViewProduct(item.id)}
               onAddToCart={() => handleAddToCart(item.id)}
             />
