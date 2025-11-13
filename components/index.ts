@@ -1,12 +1,14 @@
-export * from './AppHeader';
-export { default as Breadcrumb } from './Breadcrumb';
-export * from './CategoryCard';
-export { default as CertCategory } from './CertCategory';
-export { default as ContactForm } from './ContactForm';
-export { default as ContactInfo } from './ContactInfo';
-export { default as PageHero } from './PageHero';
-export * from './ProductCard';
-export * from './SearchBar';
-export { default as CustomInput } from './ui/CustomInput';
-export * from './VideoHeader';
+// Re-export shared components for backward compatibility
+export * from './shared';
+
+// Export page components if needed
+export { default as AboutScreen } from './pages/about';
+export { default as CartScreen } from './pages/cart';
+export { default as CategoriesScreen } from './pages/categories';
+export { default as ContactScreen } from './pages/contact';
+export { default as CustomCoilsScreen } from './pages/custom-coils';
+export { default as GalleryScreen } from './pages/gallery';
+export { default as HomeScreen } from './pages/home';
+export { default as MoreScreen } from './pages/more';
+export { default as ProfileScreen } from './pages/profile';
 

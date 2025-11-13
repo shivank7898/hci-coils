@@ -1,4 +1,4 @@
-import { AppHeader, Breadcrumb } from '@/components';
+import { AppHeader, Breadcrumb } from '@/components/shared';
 import { Stack } from 'expo-router';
 import { Image } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';

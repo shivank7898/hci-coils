@@ -1,4 +1,6 @@
-import { CustomInput } from '@/components';
+import { submitContactForm } from '@/api';
+import { CustomInput } from '@/components/shared';
+import { useApiMutation } from '@/hooks';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { useForm } from 'react-hook-form';
@@ -24,6 +26,23 @@ export default function ContactForm({ onSubmit }: Props) {
             message: '',
         },
     });
+
+    const mutation = useApiMutation(submitContactForm, {
+        showSuccessToast: true,
+        successMessage: 'Thank you for contacting us! We will get back to you shortly.',
+        onSuccess: (data) => {
+          console.log('Contact form submitted successfully:', data);
+          reset(); // Clear form on success
+        },
+        onError: (error) => {
+          console.error('Contact form submission error:', error);
+          Alert.alert(
+            'Submission Failed',
+            error.message || 'Failed to submit contact form. Please try again.',
+            [{ text: 'OK' }]
+          );
+        },
+      });
 
     const handleFormSubmit = (data: ContactFormData) => {
         if (onSubmit) {
