@@ -36,7 +36,14 @@
           "backgroundColor": "#ffffff"
         }
       ],
-      "expo-video"
+      "expo-video",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Allow $(PRODUCT_NAME) to save catalogues.",
+          "savePhotosPermission": "Allow $(PRODUCT_NAME) to save catalogues to your Downloads."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
