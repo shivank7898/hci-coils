@@ -55,14 +55,6 @@ const LatestProducts = forwardRef<LatestProductsHandle>((props, ref) => {
     isLoadingMore: isFetchingNextPage,
   }));
 
-  const handleViewProduct = (productId: number) => {
-    console.log('View product:', productId);
-  };
-
-  const handleAddToCart = (productId: number) => {
-    console.log('Add to cart:', productId);
-  };
-
   if (isLoading) {
     return (
       <View className="mt-6 px-2">
@@ -150,8 +142,7 @@ const LatestProducts = forwardRef<LatestProductsHandle>((props, ref) => {
               dimension_formatted={item.dimensions?.formatted}
               description={item.description}
               image={item.image_url_thumbnail}
-              onView={() => handleViewProduct(item.id)}
-              onAddToCart={() => handleAddToCart(item.id)}
+              onAddToCart={() => {}}
             />
           </View>
         ))}
