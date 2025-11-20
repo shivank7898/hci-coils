@@ -33,10 +33,6 @@ export default function MoreScreen() {
     return (
         <ScrollView className="flex-1 bg-background" contentContainerClassName="pb-32">
             <View className="p-4">
-                {/* <Text className="font-heading text-heading text-2xl mb-6">
-                    More Options
-                </Text> */}
-
                 {menuItems.map((item) => (
                     <TouchableOpacity
                         key={item.id}

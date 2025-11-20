@@ -45,7 +45,16 @@ export default function TabLayout() {
           tabBarItemStyle: {
             paddingVertical: 4,
           },
-        }}>
+        }}
+        initialRouteName="index"
+      >
+
+        <Tabs.Screen
+          name="products"
+          options={{
+            href: null,
+          }}
+        />
 
         <Tabs.Screen
           name="index"

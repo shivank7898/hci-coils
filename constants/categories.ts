@@ -14,42 +14,42 @@ export const PRODUCT_CATEGORIES: Category[] = [
     icon: 'grid-outline' 
   },
   { 
-    id: 'air-cool-r', 
+    id: 'air-cool-condenser-r', 
     title: 'Air cool condenser - R MODEL', 
     icon: 'snow-outline' 
   },
   { 
-    id: 'air-cool-rg', 
+    id: 'air-cool-condenser-rg', 
     title: 'Air cool condenser - RG MODEL', 
     icon: 'snow' 
   },
   { 
-    id: 'air-cool-rgs', 
+    id: 'air-cool-condenser-rgs', 
     title: 'Air cool condenser - RGS MODEL', 
     icon: 'thermometer-outline' 
   },
   { 
-    id: 'l-type', 
+    id: 'l-type-condenser', 
     title: 'L-Type Condenser', 
     icon: 'construct-outline' 
   },
   { 
-    id: 'window-ac', 
+    id: 'window-ac-cooling-coils', 
     title: 'Window AC Cooling Coils', 
     icon: 'home-outline' 
   },
   { 
-    id: 'indoor', 
+    id: 'indoor-cooling-coils', 
     title: 'Indoor Cooling Coils', 
     icon: 'business-outline' 
   },
   { 
-    id: 'refrigeration', 
+    id: 'refrigeration-cooling-coils', 
     title: 'Refrigeration Cooling Coils', 
     icon: 'cube-outline' 
   },
   { 
-    id: 'custom', 
+    id: 'custom-heat-exchangers', 
     title: 'Custom Heat Exchangers', 
     icon: 'build-outline' 
   },
