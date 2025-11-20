@@ -13,11 +13,17 @@ export default function HomeScreen() {
   const categories = PRODUCT_CATEGORIES.slice(0, 5);
 
   const handleCategoryPress = (category: Category) => {
-    router.push('/categories');
+    router.push({
+      pathname: '/(tabs)/products',
+      params: { categoryId: category.id, categoryName: category.title }
+    });
   };
 
   const handleSeeAll = () => {
-    router.push('/categories');
+    router.push({
+      pathname: '/(tabs)/categories',
+      params: { categoryId: 'all', categoryName: 'All Categories' }
+    });
   };
 
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {

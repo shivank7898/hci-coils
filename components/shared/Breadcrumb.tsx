@@ -3,11 +3,17 @@ import { router, usePathname } from 'expo-router';
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 
-export default function Breadcrumb() {
+interface BreadcrumbProps {
+  pageName?: string;
+}
+
+export default function Breadcrumb({ pageName }: BreadcrumbProps) {
     const pathname = usePathname();
 
-    // Extract page name from pathname
+    // Extract page name from pathname if not provided
     const getPageName = () => {
+        if (pageName) return pageName;
+        
         const parts = pathname.split('/').filter(Boolean);
         const lastPart = parts[parts.length - 1];
 
@@ -19,7 +25,15 @@ export default function Breadcrumb() {
     };
 
     const handleBack = () => {
-        if (router.canGoBack()) {
+        // For products page, always go back to categories
+        if (pathname.includes('/products')) {
+            // Use back if possible, otherwise navigate to categories
+            if (router.canGoBack()) {
+                router.back();
+            } else {
+                router.replace('/(tabs)/categories');
+            }
+        } else if (router.canGoBack()) {
             router.back();
         } else {
             router.push('/(tabs)/more');
@@ -27,7 +41,7 @@ export default function Breadcrumb() {
     };
 
     return (
-        <View className="px-4 py-3 border-b border-default/10">
+        <View className="px-4 py-3 border-b border-default/10 bg-[#f5f5f5]">
             <TouchableOpacity
                 onPress={handleBack}
                 className="flex-row items-center gap-2"
