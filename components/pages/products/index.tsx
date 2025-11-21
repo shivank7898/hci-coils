@@ -20,6 +20,7 @@ export default function ProductsScreen({
 }: ProductsScreenProps) {
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
   const [downloadState, setDownloadState] = useState<DownloadState>('idle');
+  const [animationKey, setAnimationKey] = useState(0);
 
   const handleDownloadCatalogue = async () => {
     await downloadCatalogue({
@@ -71,50 +72,40 @@ export default function ProductsScreen({
           {/* Download Catalogue Button */}
           <TouchableOpacity
             onPress={handleDownloadCatalogue}
-            className={`flex-1 rounded-lg px-4 py-2.5  overflow-hidden ${
-              downloadState === 'success' ? 'bg-white border-2 border-accent' : 'bg-accent'
-            }`}
+            className="flex-1 rounded-lg px-4 py-2.5 overflow-hidden"
+            style={{ 
+              height: 42,
+              backgroundColor: downloadState === 'success' ? '#ffffff' : '#3fbbc0',
+              borderWidth: downloadState === 'success' ? 2 : 0,
+              borderColor: downloadState === 'success' ? '#3fbbc0' : 'transparent',
+            }}
             activeOpacity={0.8}
             disabled={downloadState !== 'idle'}
-            style={{ height: 42 }}
           >
-            <View className="flex-1 items-center justify-center relative">
-              {downloadState === 'downloading' && (
+            <View className="flex-1 items-center justify-center">
+              {downloadState === 'downloading' ? (
                 <View className="flex-row items-center gap-2">
                   <ActivityIndicator size="small" color="#ffffff" />
-                  <Text className="font-subheading text-contrast text-xs">
+                  <Text className="font-subheading text-xs" style={{ color: '#ffffff' }}>
                     Downloading...
                   </Text>
                 </View>
-              )}
-
-              {downloadState === 'success' && (
-                <>
-                  {/* Hidden content to maintain button size */}
-                  <View className="flex-row items-center gap-2 opacity-0">
-                    <Ionicons name="download-outline" size={18} color="#ffffff" />
-                    <Text className="font-subheading text-default text-xs">
-                      Catalogue
-                    </Text>
-                  </View>
-                  
-                  {/* Animation overlay - cropped to fit */}
-                  <View className="absolute inset-0 items-center justify-center">
-                    <LottieView
-                      source={SuccessAnimation}
-                      style={{ width: 60, height: 60 }}
-                      autoPlay
-                      loop={false}
-                      onAnimationFinish={() => setDownloadState('idle')}
-                    />
-                  </View>
-                </>
-              )}
-
-              {downloadState === 'idle' && (
+              ) : downloadState === 'success' ? (
+                <View className="flex-row items-center justify-center">
+                  <LottieView
+                    source={SuccessAnimation}
+                    style={{ width: 60, height: 60 }}
+                    autoPlay
+                    loop={false}
+                    onAnimationFinish={() => {
+                      setDownloadState('idle');
+                    }}
+                  />
+                </View>
+              ) : (
                 <View className="flex-row items-center gap-2">
                   <Ionicons name="download-outline" size={18} color="#ffffff" />
-                  <Text className="font-subheading text-contrast text-xs">
+                  <Text className="font-subheading text-xs" style={{ color: '#ffffff' }}>
                     Catalogue
                   </Text>
                 </View>
