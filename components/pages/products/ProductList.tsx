@@ -51,11 +51,6 @@ export default function ProductList({ categoryId, sortBy }: ProductListProps) {
 
   const products = data?.pages.flatMap(page => page?.data || []) || [];
 
-  const handleViewProduct = (productId: number) => {
-    console.log('View product:', productId);
-    // TODO: Navigate to product detail page
-  };
-
   const handleAddToCart = (productId: number) => {
     console.log('Add to cart:', productId);
     // TODO: Add to cart functionality
@@ -75,7 +70,6 @@ export default function ProductList({ categoryId, sortBy }: ProductListProps) {
         dimension_formatted={item.dimensions?.formatted}
         description={item.description}
         image={item.image_url_thumbnail}
-        onView={() => handleViewProduct(item.id)}
         onAddToCart={() => handleAddToCart(item.id)}
       />
     </View>
