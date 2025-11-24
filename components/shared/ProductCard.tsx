@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Image, Text, TouchableOpacity, View } from 'react-native';
 // ... existing code ...
 
@@ -20,9 +21,20 @@ export default function ProductCard({
   image,
   onAddToCart,
 }: ProductCardProps) {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const handleViewProduct = () => {
     router.push(`/(tabs)/product-detail?id=${id}`);
   };
+
+  const handleAddToCart = () => {
+     if (isAuthenticated) {
+      onAddToCart();
+    } else {
+      console.log('Not authenticated, redirecting to sign in');
+      router.push('/(auth)/sign-in');
+    }
+  };
+
   return (
     <TouchableOpacity 
     onPress={handleViewProduct} 
@@ -67,7 +79,7 @@ export default function ProductCard({
 
         {/* Add to Cart Button */}
         <TouchableOpacity
-          onPress={onAddToCart}
+          onPress={handleAddToCart}
           className="bg-accent rounded-lg py-2.5 items-center flex-row justify-center gap-1"
           activeOpacity={0.7}>
           <Ionicons name="cart-outline" size={16} color="#ffffff" />
