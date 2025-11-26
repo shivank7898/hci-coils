@@ -1,11 +1,13 @@
 import { AppHeader } from '@/components/shared';
+import { useCartStore } from '@/store';
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
+  const cartItemsCount = useCartStore((state) => state.getTotalItems());
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: '#f5f5f5' }}>
@@ -115,12 +117,23 @@ export default function TabLayout() {
           options={{
             title: 'Cart',
             tabBarIcon: ({ color, focused }) => (
-              <View className="items-center justify-center">
+              <View className="items-center justify-center relative">
                 <Ionicons
                   name={focused ? 'cart' : 'cart-outline'}
                   size={24}
                   color={color}
                 />
+                {/* Cart Item Count Badge */}
+                {cartItemsCount > 0 && (
+                  <View 
+                    style={styles.badge}
+                    className="bg-red-500"
+                  >
+                    <Text style={styles.badgeText}>
+                      {cartItemsCount > 99 ? '99+' : cartItemsCount}
+                    </Text>
+                  </View>
+                )}
               </View>
             ),
           }}
@@ -158,5 +171,24 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 8,
     elevation: 8,
+  },
+  badge: {
+    position: 'absolute',
+    top: -4,
+    right: -10,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 4,
+    borderWidth: 2,
+    borderColor: '#ffffff',
+  },
+  badgeText: {
+    color: '#ffffff',
+    fontSize: 10,
+    fontWeight: '700',
+    fontFamily: 'Roboto_700Bold',
   },
 });

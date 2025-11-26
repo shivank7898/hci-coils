@@ -1,4 +1,5 @@
-﻿export { default as AppHeader } from './AppHeader';
+﻿export { default as AnimatedButton } from './AnimatedButton';
+export { default as AppHeader } from './AppHeader';
 export { default as Breadcrumb } from './Breadcrumb';
 export { default as CategoryCard } from './CategoryCard';
 export { default as CertCategory } from './CertCategory';
