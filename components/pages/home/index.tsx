@@ -10,7 +10,7 @@ export default function HomeScreen() {
   const productsRef = useRef<LatestProductsHandle>(null);
   const isLoadingRef = useRef(false);
 
-  const categories = PRODUCT_CATEGORIES.slice(0, 5);
+  const categories = PRODUCT_CATEGORIES.slice(1, 6);
 
   const handleCategoryPress = (category: Category) => {
     router.push({
@@ -106,11 +106,14 @@ export default function HomeScreen() {
           data={categories}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
-            <CategoryCard
-              title={item.title}
-              icon={item.icon}
-              onPress={() => handleCategoryPress(item)}
-            />
+            <View className="mr-3" style={{ width: 160 }}>
+              <CategoryCard
+                title={item.title}
+                icon={item.icon}
+                categoryId={item.id}
+                onPress={() => handleCategoryPress(item)}
+              />
+            </View>
           )}
           contentContainerStyle={{ paddingLeft: 16, paddingRight: 16 }}
           showsHorizontalScrollIndicator={false}

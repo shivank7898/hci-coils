@@ -1,4 +1,5 @@
-﻿import { PRODUCT_CATEGORIES } from '@/constants';
+﻿import CategoryCard from '@/components/shared/CategoryCard';
+import { PRODUCT_CATEGORIES } from '@/constants';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React from 'react';
@@ -15,35 +16,14 @@ export default function CategoriesScreen() {
   // Filter out "View all" category to maintain proper 2-column grid
   const filteredCategories = PRODUCT_CATEGORIES.filter(item => item.id !== 'all');
 
-  const renderCategoryItem = ({ item }: { item: typeof PRODUCT_CATEGORIES[0]; index: number }) => {
+  const renderCategoryItem = ({ item, index }: { item: typeof PRODUCT_CATEGORIES[0]; index: number }) => {
     return (
       <View className="w-1/2 p-2 pt-4">
-        <TouchableOpacity
+        <CategoryCard
+          title={item.title}
+          categoryId={item.id}
           onPress={() => handleCategoryPress(item.id, item.title)}
-          activeOpacity={0.8}
-        >
-          <View className="bg-surface border border-default/10 rounded-2xl p-5 shadow-sm h-44">
-            {/* Icon Container */}
-            <View className="w-16 h-16 bg-accent/10 rounded-xl items-center justify-center mb-4">
-              <Ionicons name={item.icon} size={32} color="#3fbbc0" />
-            </View>
-            
-            {/* Category Title and Arrow in same row */}
-            <View className="flex-row items-center justify-between">
-              <Text
-                className="font-subheading text-default text-sm leading-tight flex-1 pr-2"
-                numberOfLines={2}
-              >
-                {item.title}
-              </Text>
-
-              {/* Arrow indicator */}
-              <View className="w-7 h-7 rounded-full bg-accent/10 items-center justify-center">
-                <Ionicons name="chevron-forward" size={16} color="#3fbbc0" />
-              </View>
-            </View>
-          </View>
-        </TouchableOpacity>
+        />
       </View>
     );
   };
@@ -74,7 +54,6 @@ export default function CategoriesScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      
       {/* Categories Grid */}
       <FlatList
         data={filteredCategories}
