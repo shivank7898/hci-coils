@@ -19,27 +19,30 @@ export default function CategoryCard({
 }: CategoryCardProps) {
     const colors =  (categoryId && CATEGORY_GRADIENTS[categoryId as keyof typeof CATEGORY_GRADIENTS]) || 
                    ['#F0F8FF', '#E6F3FF'];
+    
+    // Use fixedHeight if provided, otherwise default to 144px (h-36 equivalent)
+    const cardHeight = fixedHeight ?? 120;
 
     return (
         <TouchableOpacity
             onPress={onPress}
             className="w-full"
-            activeOpacity={0.7}
-            style={fixedHeight ? { height: fixedHeight } : undefined}>
+            activeOpacity={0.7}>
             <LinearGradient
                 colors={colors}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
-                className={fixedHeight ? 'p-5 h-full' : 'p-5 h-36'}
                 style={{
                     borderRadius: 16,
                     overflow: 'hidden',
                     borderWidth: 1,
                     borderColor: 'rgba(68, 68, 68, 0.1)',
+                    height: cardHeight,
+                    padding: 20,
                 }}>
-                <View className="flex-1 justify-between">
+                <View style={{ flex: 1, justifyContent: 'space-between' }}>
                     {/* Title - starts from top with flex-1, allows wrapping */}
-                    <View className="flex-1">
+                    <View style={{ flex: 1 }}>
                         <Text
                             className="font-subheading text-default text-sm leading-tight"
                             style={{ flexWrap: 'wrap' }}>

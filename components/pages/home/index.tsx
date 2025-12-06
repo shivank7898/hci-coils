@@ -59,7 +59,13 @@ export default function HomeScreen() {
       />
 
       <View className="px-4 pt-2 pb-4">
-        <View className="mt-6 bg-gradient-to-r from-accent/10 to-accent/5 rounded-2xl p-5 border border-accent/20">
+        <View 
+          className="mt-6 rounded-2xl p-5"
+          style={{
+            backgroundColor: 'rgba(63, 187, 192, 0.05)',
+            borderWidth: 1,
+            borderColor: 'rgba(63, 187, 192, 0.2)',
+          }}>
           <View className="flex-row items-center gap-3">
             <View className="w-10 h-10 bg-accent rounded-xl items-center justify-center">
               <Ionicons name="megaphone" size={20} color="#ffffff" />
@@ -93,7 +99,8 @@ export default function HomeScreen() {
           </View>
           <TouchableOpacity
             onPress={handleSeeAll}
-            className="flex-row items-center gap-1 bg-accent/10 px-3 py-2 rounded-lg">
+            className="flex-row items-center gap-1 px-3 py-2 rounded-lg"
+            style={{ backgroundColor: 'rgba(63, 187, 192, 0.1)' }}>
             <Text className="font-body text-accent text-sm">
               See All
             </Text>
