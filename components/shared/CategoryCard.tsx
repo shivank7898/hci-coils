@@ -30,10 +30,12 @@ export default function CategoryCard({
                 colors={colors}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
-                className={`p-5 border border-default/10 ${fixedHeight ? 'h-full' : 'h-36'}`}
+                className={fixedHeight ? 'p-5 h-full' : 'p-5 h-36'}
                 style={{
                     borderRadius: 16,
                     overflow: 'hidden',
+                    borderWidth: 1,
+                    borderColor: 'rgba(68, 68, 68, 0.1)',
                 }}>
                 <View className="flex-1 justify-between">
                     {/* Title - starts from top with flex-1, allows wrapping */}
@@ -47,7 +49,9 @@ export default function CategoryCard({
 
                     {/* Arrow indicator - just required height at bottom */}
                     <View className="flex-row items-center justify-end mt-2">
-                        <View className="w-7 h-7 rounded-full bg-accent/10 items-center justify-center">
+                        <View 
+                            className="w-7 h-7 rounded-full items-center justify-center"
+                            style={{ backgroundColor: 'rgba(63, 187, 192, 0.1)' }}>
                             <Ionicons name="chevron-forward" size={16} color="#3fbbc0" />
                         </View>
                     </View>

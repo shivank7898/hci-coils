@@ -32,7 +32,10 @@ export default function CategoriesScreen() {
   const renderFooter = () => (
     <View className="px-4 pb-8 pt-4">
       {/* Help Card */}
-      <TouchableOpacity className="bg-surface rounded-xl p-4 border border-default/10" onPress={() => router.push('/contact')}>
+      <TouchableOpacity 
+        className="bg-surface rounded-xl p-4" 
+        style={{ borderWidth: 1, borderColor: 'rgba(68, 68, 68, 0.1)' }}
+        onPress={() => router.push('/contact')}>
         <View className="flex-row items-center justify-between">
           <View className="flex-1">
             <View className="flex-row items-center gap-2 mb-2">
@@ -45,7 +48,9 @@ export default function CategoriesScreen() {
               Our experts are here to guide you
             </Text>
           </View>
-          <TouchableOpacity className="bg-accent/10 px-4 py-2 rounded-lg">
+          <TouchableOpacity 
+            className="px-4 py-2 rounded-lg"
+            style={{ backgroundColor: 'rgba(63, 187, 192, 0.1)' }}>
             <Text className="font-body text-accent text-xs">Contact</Text>
           </TouchableOpacity>
         </View>
