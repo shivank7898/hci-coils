@@ -18,7 +18,7 @@ export default function CategoriesScreen() {
 
   const renderCategoryItem = ({ item, index }: { item: typeof PRODUCT_CATEGORIES[0]; index: number }) => {
     return (
-      <View className="w-1/2 p-2 pt-4">
+      <View className="p-2 pt-4" style={{ width: '50%', minWidth: 150 }}>
         <CategoryCard
           title={item.title}
           categoryId={item.id}
