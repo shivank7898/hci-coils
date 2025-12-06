@@ -50,7 +50,8 @@ export default function CategoriesScreen() {
           </View>
           <TouchableOpacity 
             className="px-4 py-2 rounded-lg"
-            style={{ backgroundColor: 'rgba(63, 187, 192, 0.1)' }}>
+            style={{ backgroundColor: 'rgba(63, 187, 192, 0.1)' }}
+            onPress={() => router.push('/contact')}>
             <Text className="font-body text-accent text-xs">Contact</Text>
           </TouchableOpacity>
         </View>
