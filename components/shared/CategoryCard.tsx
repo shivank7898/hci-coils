@@ -8,12 +8,14 @@ interface CategoryCardProps {
     icon?: string;
     onPress?: () => void;
     categoryId?: string;
+    fixedHeight?: number; // Optional fixed height for uniform cards (used in categories page)
 }
 
 export default function CategoryCard({ 
     title, 
     onPress, 
-    categoryId
+    categoryId,
+    fixedHeight
 }: CategoryCardProps) {
     const colors =  (categoryId && CATEGORY_GRADIENTS[categoryId as keyof typeof CATEGORY_GRADIENTS]) || 
                    ['#F0F8FF', '#E6F3FF'];
@@ -22,12 +24,13 @@ export default function CategoryCard({
         <TouchableOpacity
             onPress={onPress}
             className="w-full"
-            activeOpacity={0.7}>
+            activeOpacity={0.7}
+            style={fixedHeight ? { height: fixedHeight } : undefined}>
             <LinearGradient
                 colors={colors}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
-                className="p-5 h-36 border border-default/10"
+                className={`p-5 border border-default/10 ${fixedHeight ? 'h-full' : 'h-36'}`}
                 style={{
                     borderRadius: 16,
                     overflow: 'hidden',

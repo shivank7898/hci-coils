@@ -22,6 +22,7 @@ export default function CategoriesScreen() {
         <CategoryCard
           title={item.title}
           categoryId={item.id}
+          fixedHeight={144}
           onPress={() => handleCategoryPress(item.id, item.title)}
         />
       </View>
