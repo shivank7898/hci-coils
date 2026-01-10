@@ -54,3 +54,14 @@ export const PRODUCT_CATEGORIES: Category[] = [
     icon: 'build-outline' 
   },
 ];
+
+export const CATEGORY_GRADIENTS: Record<string, [string, string]> = {
+  'air-cool-condenser-r': ['#E8F5F6', '#D4EDF0'], // Soft teal
+  'air-cool-condenser-rg': ['#F0F8FF', '#E6F3FF'], // Alice blue
+  'air-cool-condenser-rgs': ['#FFF0F5', '#FFE4E9'], // Soft pink
+  'l-type-condenser': ['#F5FFFA', '#E8F8F5'], // Mint cream
+  'window-ac-cooling-coils': ['#FFF8E1', '#FFF3C4'], // Soft yellow
+  'indoor-cooling-coils': ['#F3E5F5', '#E1BEE7'], // Soft purple
+  'refrigeration-cooling-coils': ['#E0F2F1', '#B2DFDB'], // Light teal
+  'custom-heat-exchangers': ['#FCE4EC', '#F8BBD0'], // Light pink
+};
