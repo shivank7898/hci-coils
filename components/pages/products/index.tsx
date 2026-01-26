@@ -1,10 +1,9 @@
-import { SuccessAnimation } from '@/assets';
+import AnimatedButton, { ButtonState } from '@/components/shared/AnimatedButton';
 import Breadcrumb from '@/components/shared/Breadcrumb';
 import { downloadCatalogue } from '@/helper';
 import { Ionicons } from '@expo/vector-icons';
-import LottieView from 'lottie-react-native';
 import React, { useState } from 'react';
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import ProductList from './ProductList';
 
 interface ProductsScreenProps {
@@ -12,22 +11,19 @@ interface ProductsScreenProps {
   categoryName?: string;
 }
 
-type DownloadState = 'idle' | 'downloading' | 'success';
-
 export default function ProductsScreen({ 
   categoryId = 'all', 
   categoryName = 'All Products' 
 }: ProductsScreenProps) {
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
-  const [downloadState, setDownloadState] = useState<DownloadState>('idle');
-  const [animationKey, setAnimationKey] = useState(0);
+  const [downloadState, setDownloadState] = useState<ButtonState>('idle');
 
   const handleDownloadCatalogue = async () => {
     await downloadCatalogue({
       categoryId,
       sortOrder,
       onStart: () => {
-        setDownloadState('downloading');
+        setDownloadState('loading');
       },
       onSuccess: () => {
         setDownloadState('success');
@@ -70,48 +66,19 @@ export default function ProductsScreen({
           </TouchableOpacity>
 
           {/* Download Catalogue Button */}
-          <TouchableOpacity
-            onPress={handleDownloadCatalogue}
-            className="flex-1 rounded-lg px-4 py-2.5 overflow-hidden"
-            style={{ 
-              height: 42,
-              backgroundColor: downloadState === 'success' ? '#ffffff' : '#3fbbc0',
-              borderWidth: downloadState === 'success' ? 2 : 0,
-              borderColor: downloadState === 'success' ? '#3fbbc0' : 'transparent',
-            }}
-            activeOpacity={0.8}
-            disabled={downloadState !== 'idle'}
-          >
-            <View className="flex-1 items-center justify-center">
-              {downloadState === 'downloading' ? (
-                <View className="flex-row items-center gap-2">
-                  <ActivityIndicator size="small" color="#ffffff" />
-                  <Text className="font-subheading text-xs" style={{ color: '#ffffff' }}>
-                    Downloading...
-                  </Text>
-                </View>
-              ) : downloadState === 'success' ? (
-                <View className="flex-row items-center justify-center">
-                  <LottieView
-                    source={SuccessAnimation}
-                    style={{ width: 60, height: 60 }}
-                    autoPlay
-                    loop={false}
-                    onAnimationFinish={() => {
-                      setDownloadState('idle');
-                    }}
-                  />
-                </View>
-              ) : (
-                <View className="flex-row items-center gap-2">
-                  <Ionicons name="download-outline" size={18} color="#ffffff" />
-                  <Text className="font-subheading text-xs" style={{ color: '#ffffff' }}>
-                    Catalogue
-                  </Text>
-                </View>
-              )}
-            </View>
-          </TouchableOpacity>
+          <View className="flex-1">
+            <AnimatedButton
+              state={downloadState}
+              onPress={handleDownloadCatalogue}
+              idleText="Catalogue"
+              loadingText="Downloading..."
+              idleIcon="download-outline"
+              style={{ height: 42, paddingHorizontal: 16, paddingVertical: 10 }}
+              textSize="xs"
+              iconSize={18}
+              onAnimationFinish={() => setDownloadState('idle')}
+            />
+          </View>
         </View>
       </View>
 

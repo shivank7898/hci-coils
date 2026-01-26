@@ -24,7 +24,7 @@ export const apiRequest = async <TResponse = unknown, TPayload = unknown>({
         };
 
         const response = await api.request<TResponse>(config);
-        return response.data;
+        return response?.data;
     } catch (error) {
         const axiosError = error as AxiosError<ErrorResponse>;
 
@@ -47,12 +47,12 @@ export const apiRequest = async <TResponse = unknown, TPayload = unknown>({
             });
         }
 
-        console.error('API Error:', {
-            url,
-            method,
-            status: axiosError.response?.status,
-            message: errorMessage,
-        });
+        // console.error('API Error:', {
+        //     url,
+        //     method,
+        //     status: axiosError.response?.status,
+        //     message: errorMessage,
+        // });
 
         if (axiosError.response?.data) {
             return axiosError.response.data as TResponse;

@@ -1,6 +1,7 @@
 import { CategoryCard, VideoHeader } from '@/components/shared';
 import { Category, PRODUCT_CATEGORIES } from '@/constants';
 import { Ionicons } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import React, { useRef } from 'react';
 import { FlatList, NativeScrollEvent, NativeSyntheticEvent, ScrollView, Text, TouchableOpacity, View } from 'react-native';
@@ -42,6 +43,12 @@ export default function HomeScreen() {
   };
 
   const VIDEO_URL = 'https://hcicoils.in/assets/video/about.mp4';
+
+  console.log(AsyncStorage.getItem('accessToken'),'accessToken');
+  // console.log(AsyncStorage.getItem('refreshToken'),'refreshToken');
+  console.log(AsyncStorage.getItem('userData'),'userData');
+  // console.log(AsyncStorage.getItem('user'),'user');
+  // console.log(AsyncStorage.getItem('userRole'),'userRole');
 
   return (
     <ScrollView

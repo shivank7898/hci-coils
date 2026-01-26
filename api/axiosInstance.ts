@@ -1,8 +1,8 @@
-import axios from 'axios';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import Toast from 'react-native-toast-message';
-import { router } from 'expo-router';
 import { useDynamicStore } from '@/store/dynamicStore';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import axios from 'axios';
+import { router } from 'expo-router';
+import Toast from 'react-native-toast-message';
 
 // Create axios instance
 export const api = axios.create({
@@ -12,19 +12,20 @@ export const api = axios.create({
     timeout: 30000, // 30 seconds
 });
 
+import { clearAuthData } from '@/helper/authHelper';
+
 // Logout handler
 export const handleLogout = async () => {
     try {
         const { resetState } = useDynamicStore.getState();
-        await AsyncStorage.removeItem('accessToken');
-        await AsyncStorage.removeItem('refreshToken');
+        await clearAuthData();
         resetState();
         Toast.show({
             type: 'error',
             text1: 'Session Expired',
             text2: 'Please login again',
         });
-        router.replace('/(tabs)');
+        router.replace('/(auth)/sign-in');
     } catch (error) {
         console.error('Logout error:', error);
     }
@@ -58,7 +59,16 @@ api.interceptors.response.use(
     async (error) => {
         // Handle 401 Unauthorized
         if (error.response?.status === 401) {
-            await handleLogout();
+            const requestUrl = error.config?.url || '';
+            const isAuthEndpoint = 
+                requestUrl.includes('/signin.php') ||
+                requestUrl.includes('/signup.php') ||
+                requestUrl.includes('/verify_email.php') ||
+                requestUrl.includes('/forgot_password.php');
+                
+            if (!isAuthEndpoint) {
+                await handleLogout();
+            }
         }
 
         return Promise.reject(error);

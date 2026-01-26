@@ -1,7 +1,7 @@
 import { apiRequest } from "@/helper/apiHelper";
 import { buildQueryString } from "@/helper/queryParamsHelper";
-import { GetProductsParams, Product, ProductsApiResponse } from "@/types";
-import { PRODUCTS_ENDPOINT } from "./endpoints";
+import { GetCartResponse, GetProductsParams, Product, ProductsApiResponse } from "@/types";
+import { CART_ENDPOINT, PRODUCTS_ENDPOINT } from "./endpoints";
 
 // Get all products
 export const getProducts = async (params: GetProductsParams = {}) => {
@@ -50,6 +50,19 @@ export const getProductById = async (id: number) => {
   const response = await apiRequest<{ success: boolean; data: Product }>({
     url: `${PRODUCTS_ENDPOINT}?${queryString}`,
     method: 'GET',
+  });
+
+  return response;
+};
+
+// Get cart items
+export const getCart = async () => {
+  const response = await apiRequest<GetCartResponse>({
+    url: CART_ENDPOINT,
+    method: 'POST',
+    payload: {
+      action: 'get',
+    },
   });
 
   return response;

@@ -47,6 +47,7 @@ export default function RootLayout() {
       <View className="flex-1 bg-background">
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="(auth)" />
         </Stack>
         <StatusBar style="dark" />
       </View>

@@ -142,7 +142,6 @@ const LatestProducts = forwardRef<LatestProductsHandle>((props, ref) => {
               dimension_formatted={item.dimensions?.formatted}
               description={item.description}
               image={item.image_url_thumbnail}
-              onAddToCart={() => {}}
             />
           </View>
         ))}
