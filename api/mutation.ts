@@ -1,6 +1,6 @@
 import { apiRequest } from '@/helper/apiHelper';
 import { AddCartItemResponse, UpdateCartItemResponse, RemoveCartItemResponse, ClearCartResponse } from '@/types/cartTypes';
-import { CART_ENDPOINT, CONTACT_ENDPOINT, FORGOT_PASSWORD_ENDPOINT, SIGNIN_ENDPOINT, SIGNUP_ENDPOINT, VERIFY_EMAIL_ENDPOINT } from './endpoints';
+import { CART_ENDPOINT, CONTACT_ENDPOINT, FORGOT_PASSWORD_ENDPOINT, RESEND_VERIFICATION_ENDPOINT, SIGNIN_ENDPOINT, SIGNUP_ENDPOINT, VERIFY_EMAIL_ENDPOINT } from './endpoints';
 
 
 interface ApiResponse <T> {
@@ -106,6 +106,22 @@ export const forgotPassword = async (payload: {
       error?: { message: string };
     }>({
       url: FORGOT_PASSWORD_ENDPOINT,
+      method: 'POST',
+      payload,
+      showErrorToast: false,
+    });
+
+    return response;
+  };
+
+export const resendVerification = async (payload: {
+    email: string;
+  }) => {
+    const response = await apiRequest<{
+      success: boolean;
+      message: string;
+    }>({
+      url: RESEND_VERIFICATION_ENDPOINT,
       method: 'POST',
       payload,
       showErrorToast: false,

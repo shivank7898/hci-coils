@@ -1,10 +1,10 @@
 // components/pages/auth/OTPVerificationForm.tsx
-import { verifyEmail } from '@/api/mutation';
+import { resendVerification, verifyEmail } from '@/api/mutation';
 import AnimatedButton, { ButtonState } from '@/components/shared/AnimatedButton';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useRef, useState } from 'react';
-import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 export default function OTPVerificationForm() {
@@ -77,7 +77,6 @@ export default function OTPVerificationForm() {
         setButtonState('error');
       }
     } catch (error) {
-      console.error('OTP verification error:', error);
       buttonStateRef.current = 'error';
       setButtonState('error');
     }
@@ -98,14 +97,22 @@ export default function OTPVerificationForm() {
   };
 
   const handleResendCode = async () => {
+    if (!email) {
+      Alert.alert('Error', 'Email is required to resend OTP.');
+      return;
+    }
+
     setIsResending(true);
     try {
-      // TODO: Integrate with resend OTP API
-      console.log('Resend OTP for:', email);
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      // TODO: Show success message
+      const response = await resendVerification({ email });
+      
+      if (response?.success) {
+        Alert.alert('Success', 'Verification code has been resent to your email.');
+      } else {
+        Alert.alert('Error', response?.message || 'Failed to resend verification code. Please try again.');
+      }
     } catch (error) {
-      console.error('Resend OTP error:', error);
+      Alert.alert('Error', 'Network error. Please check your connection and try again.');
     } finally {
       setIsResending(false);
     }

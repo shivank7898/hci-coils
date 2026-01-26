@@ -30,11 +30,6 @@ export default function RelatedProducts({ category, currentProductId }: RelatedP
 
   const products = data?.data || [];
 
-  const handleAddToCart = (productId: number) => {
-    console.log('Add to cart:', productId);
-    // TODO: Add to cart functionality
-  };
-
   if (isLoading) {
     return (
       <View className="py-6">
@@ -77,8 +72,6 @@ export default function RelatedProducts({ category, currentProductId }: RelatedP
               dimension_formatted={item.dimensions?.formatted}
               description={item.description}
               image={item.image_url_thumbnail}
-              price={item.price}
-              onAddToCart={() => handleAddToCart(item.id)}
             />
           </View>
         )}

@@ -24,13 +24,10 @@ export const apiRequest = async <TResponse = unknown, TPayload = unknown>({
         };
 
         const response = await api.request<TResponse>(config);
-        console.log('response------------------', response.data);
-        return response.data;
+        return response?.data;
     } catch (error) {
-        console.log('error------------------', error);
         const axiosError = error as AxiosError<ErrorResponse>;
 
-        console.log('axiosError', axiosError);
         if (axiosError.response?.status === 401) {
             return null;
         }
@@ -50,12 +47,12 @@ export const apiRequest = async <TResponse = unknown, TPayload = unknown>({
             });
         }
 
-        console.error('API Error:', {
-            url,
-            method,
-            status: axiosError.response?.status,
-            message: errorMessage,
-        });
+        // console.error('API Error:', {
+        //     url,
+        //     method,
+        //     status: axiosError.response?.status,
+        //     message: errorMessage,
+        // });
 
         if (axiosError.response?.data) {
             return axiosError.response.data as TResponse;

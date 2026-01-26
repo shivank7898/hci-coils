@@ -1,5 +1,5 @@
 // components/pages/auth/SignInForm.tsx
-import { signIn } from '@/api/mutation';
+import { resendVerification, signIn } from '@/api/mutation';
 import { CustomInput } from '@/components/shared';
 import AnimatedButton, { ButtonState } from '@/components/shared/AnimatedButton';
 import { storeAuthData } from '@/helper/authHelper';
@@ -7,7 +7,7 @@ import { useCartStore } from '@/store';
 import { router } from 'expo-router';
 import React, { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Text, TouchableOpacity, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 export type SignInFormData = {
@@ -18,6 +18,7 @@ export type SignInFormData = {
 export default function SignInForm() {
   const [buttonState, setButtonState] = useState<ButtonState>('idle');
   const [errorMessage, setErrorMessage] = useState<string>('');
+  const [isResendingOTP, setIsResendingOTP] = useState(false);
   const buttonStateRef = useRef<ButtonState>('idle');
   const { control, handleSubmit } = useForm<SignInFormData>({
     defaultValues: {
@@ -37,31 +38,79 @@ export default function SignInForm() {
 
       if (!response || !response.success || !response.token) {
         const errorMsg = response?.message || 'Invalid email or password. Please try again.';
+        
+        if (errorMsg.includes('Account not verified') || errorMsg.includes('not verified')) {
+          setIsResendingOTP(true);
+          setButtonState('loading');
+          
+          try {
+            const resendResponse = await resendVerification({ email: data.email });
+            
+            setIsResendingOTP(false);
+            setButtonState('idle');
+            
+            if (resendResponse?.success) {
+              Alert.alert(
+                'OTP Resent',
+                'Verification code has been resent to your email. Redirecting to verification...',
+                [
+                  {
+                    text: 'OK',
+                    onPress: () => {
+                      router.push({
+                        pathname: '/(auth)/otp-verification',
+                        params: { email: data.email },
+                      });
+                    },
+                  },
+                ]
+              );
+            } else {
+              Alert.alert(
+                'Error',
+                resendResponse?.message || 'Failed to resend OTP. Please try again.',
+                [{ text: 'OK' }]
+              );
+              setErrorMessage('Failed to resend OTP. Please try again.');
+              buttonStateRef.current = 'error';
+              setButtonState('error');
+            }
+          } catch (error) {
+            setIsResendingOTP(false);
+            setButtonState('idle');
+            Alert.alert(
+              'Error',
+              'Failed to resend OTP. Please try again.',
+              [{ text: 'OK' }]
+            );
+            setErrorMessage('Network error. Please try again.');
+            buttonStateRef.current = 'error';
+            setButtonState('error');
+          }
+          return;
+        }
+        
         setErrorMessage(errorMsg);
         buttonStateRef.current = 'error';
         setButtonState('error');
         return;
       }
 
-      // Store authentication data
       await storeAuthData({
         token: response.token,
         userData: response.userData,
         user: response.user,
       });
 
-      // Sync cart from server after successful login
       try {
         await useCartStore.getState().syncCart();
       } catch (error) {
-        console.error('Error syncing cart after login:', error);
         // Continue with login even if cart sync fails
       }
 
       buttonStateRef.current = 'success';
       setButtonState('success');
     } catch (error) {
-      console.error('Sign in error:', error);
       setErrorMessage('Network error. Please check your connection and try again.');
       buttonStateRef.current = 'error';
       setButtonState('error');
@@ -153,7 +202,7 @@ export default function SignInForm() {
           state={buttonState}
           onPress={handleSubmit(onSubmit)}
           idleText="Sign In"
-          loadingText="Signing In..."
+          loadingText={isResendingOTP ? "Resending OTP..." : "Signing In..."}
           style={{ height: 50 }}
           textSize="base"
           onAnimationFinish={handleAnimationFinish}

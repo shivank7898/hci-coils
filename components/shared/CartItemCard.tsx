@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React from 'react';
-import { Alert, Image, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Text, TouchableOpacity, View } from 'react-native';
 
 interface CartItemCardProps {
   id: number;
@@ -10,6 +10,8 @@ interface CartItemCardProps {
   description: string;
   image?: string;
   quantity: number;
+  isUpdatingQuantity?: boolean;
+  isRemoving?: boolean;
   onIncrement: () => void;
   onDecrement: () => void;
   onRemove: () => void;
@@ -22,11 +24,15 @@ export default function CartItemCard({
   description,
   image,
   quantity,
+  isUpdatingQuantity = false,
+  isRemoving = false,
   onIncrement,
   onDecrement,
   onRemove,
 }: CartItemCardProps) {
   const handleRemove = () => {
+    if (isRemoving) return;
+    
     Alert.alert(
       'Remove Item',
       'Are you sure you want to remove this item from cart?',
@@ -41,6 +47,10 @@ export default function CartItemCard({
     router.push(`/(tabs)/product-detail?id=${id}`);
   };
 
+  const cleanImagePath = image?.replace(/^\/backend/, "").replace(/\/{2,}/g, "/");
+
+  const cartItemImage = image?.includes('https') ? image : `${process.env.EXPO_PUBLIC_BACKEND_URL}${cleanImagePath}`;
+
   return (
     <View className="bg-surface border border-default/10 rounded-2xl p-4 mb-3">
       <View className="flex-row">
@@ -52,7 +62,7 @@ export default function CartItemCard({
           <View className="bg-default/5 w-20 h-20 rounded-xl items-center justify-center overflow-hidden">
             {image ? (
               <Image
-                source={{ uri: image }}
+                source={{ uri: cartItemImage }}
                 className="w-full h-full"
                 resizeMode="cover"
               />
@@ -77,20 +87,28 @@ export default function CartItemCard({
             <View className="flex-row items-center bg-default/5 rounded-lg">
               <TouchableOpacity
                 onPress={onDecrement}
+                disabled={isUpdatingQuantity || isRemoving}
                 className="w-8 h-8 items-center justify-center"
                 activeOpacity={0.7}
+                style={{ opacity: isUpdatingQuantity || isRemoving ? 0.5 : 1 }}
               >
                 <Ionicons name="remove" size={18} color="#3fbbc0" />
               </TouchableOpacity>
 
               <View className="px-3">
-                <Text className="font-subheading text-base">{quantity}</Text>
+                {isUpdatingQuantity ? (
+                  <ActivityIndicator size="small" color="#3fbbc0" />
+                ) : (
+                  <Text className="font-subheading text-base">{quantity}</Text>
+                )}
               </View>
 
               <TouchableOpacity
                 onPress={onIncrement}
+                disabled={isUpdatingQuantity || isRemoving}
                 className="w-8 h-8 items-center justify-center"
                 activeOpacity={0.7}
+                style={{ opacity: isUpdatingQuantity || isRemoving ? 0.5 : 1 }}
               >
                 <Ionicons name="add" size={18} color="#3fbbc0" />
               </TouchableOpacity>
@@ -98,10 +116,16 @@ export default function CartItemCard({
 
             <TouchableOpacity
               onPress={handleRemove}
+              disabled={isRemoving || isUpdatingQuantity}
               className="w-8 h-8 items-center justify-center"
               activeOpacity={0.7}
+              style={{ opacity: isRemoving || isUpdatingQuantity ? 0.5 : 1 }}
             >
-              <Ionicons name="trash-outline" size={20} color="#ef4444" />
+              {isRemoving ? (
+                <ActivityIndicator size="small" color="#ef4444" />
+              ) : (
+                <Ionicons name="trash-outline" size={20} color="#ef4444" />
+              )}
             </TouchableOpacity>
           </View>
         </View>

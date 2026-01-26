@@ -7,7 +7,7 @@ import { asyncStorage } from './storage';
 import { useUserStore } from './userStore';
 
 const convertApiItemToCartItem = (apiItem: CartApiItem): CartItem => {
-  const dimension_formatted = `${apiItem.plength} × ${apiItem.pwidth} × ${apiItem.pheight}`;
+  const dimension_formatted = `${apiItem.plength}/${apiItem.pwidth}/${apiItem.pheight}`;
 
   return {
     id: apiItem.product_id,
@@ -156,7 +156,9 @@ export const useCartStore = create<CartState>()(
           return;
         }
 
+        const originalQuantity = itemToUpdate.quantity;
         const { userData } = useUserStore.getState();
+        
         if (!userData || !itemToUpdate.cartItemId) {
           set({
             items: items.map((item) =>
@@ -180,10 +182,18 @@ export const useCartStore = create<CartState>()(
           if (response?.success) {
             await get().syncCart();
           } else {
-            set({ items });
+            set({
+              items: items.map((item) =>
+                item.id === productId ? { ...item, quantity: originalQuantity } : item
+              ),
+            });
           }
         } catch (error) {
-          set({ items });
+          set({
+            items: items.map((item) =>
+              item.id === productId ? { ...item, quantity: originalQuantity } : item
+            ),
+          });
         }
       },
 

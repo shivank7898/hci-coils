@@ -1,16 +1,65 @@
 import AnimatedButton, { ButtonState } from '@/components/shared/AnimatedButton';
 import CartItemCard from '@/components/shared/CartItemCard';
+import { useDebounce } from '@/hooks';
 import { useCartStore } from '@/store';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, FlatList, Text, TouchableOpacity, View } from 'react-native';
 import EmptyCart from './EmptyCart';
+import { CartItem } from '@/types';
+
+function CartItemRow({
+  item,
+  updateQuantity,
+  removeItem,
+  isRemoving,
+}: {
+  item: CartItem;
+  updateQuantity: (id: number, qty: number) => Promise<void>;
+  removeItem: (id: number) => void;
+  isRemoving: boolean;
+}) {
+  const [qty, setQty] = useState(item.quantity);
+  const [isUpdating, setIsUpdating] = useState(false);
+  const debouncedQty = useDebounce(qty, 1000);
+
+  useEffect(() => {
+    setQty(item.quantity);
+  }, [item.quantity]);
+
+  useEffect(() => {
+    if (debouncedQty !== item.quantity) {
+      setIsUpdating(true);
+      updateQuantity(item.id, debouncedQty)
+        .finally(() => {
+          setIsUpdating(false);
+        });
+    }
+  }, [debouncedQty, item.id, item.quantity, updateQuantity]);
+
+  return (
+    <CartItemCard
+      id={item.id}
+      name={item.name}
+      image={item.image}
+      description={item.description}
+      dimension_formatted={item.dimension_formatted}
+      quantity={qty}
+      isUpdatingQuantity={isUpdating}
+      isRemoving={isRemoving}
+      onIncrement={() => setQty(q => q + 1)}
+      onDecrement={() => setQty(q => Math.max(1, q - 1))}
+      onRemove={() => removeItem(item.id)}
+    />
+  );
+}
 
 export default function CartScreen() {
   const { items, updateQuantity, removeItem, clearCart } = useCartStore();
   const [placeOrderState, setPlaceOrderState] = useState<ButtonState>('idle');
   const [enquiryState, setEnquiryState] = useState<ButtonState>('idle');
+  const [removingItems, setRemovingItems] = useState<Set<number>>(new Set());
 
   const handlePlaceOrder = async () => {
     setPlaceOrderState('loading');
@@ -42,6 +91,22 @@ export default function CartScreen() {
       ]
     );
   };
+
+  const handleRemove = useCallback(async (productId: number) => {
+    setRemovingItems(prev => new Set(prev).add(productId));
+    
+    try {
+      await removeItem(productId);
+    } catch (error) {
+      // Error handling is done in the store
+    } finally {
+      setRemovingItems(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(productId);
+        return newSet;
+      });
+    }
+  }, [removeItem]);
 
   // Show empty cart if no items
   if (items.length === 0) {
@@ -79,16 +144,11 @@ export default function CartScreen() {
         data={items}
         keyExtractor={(item) => item.id.toString()}
         renderItem={({ item }) => (
-          <CartItemCard
-            id={item.id}
-            name={item.name}
-            dimension_formatted={item.dimension_formatted}
-            description={item.description}
-            image={item.image}
-            quantity={item.quantity}
-            onIncrement={async () => await updateQuantity(item.id, item.quantity + 1)}
-            onDecrement={async () => await updateQuantity(item.id, item.quantity - 1)}
-            onRemove={async () => await removeItem(item.id)}
+          <CartItemRow
+            item={item}
+            updateQuantity={updateQuantity}
+            removeItem={handleRemove}
+            isRemoving={removingItems.has(item.id)}
           />
         )}
         contentContainerStyle={{

@@ -1,8 +1,8 @@
 import { useCartStore } from '@/store';
 import { useUserStore } from '@/store/userStore';
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Image, Text, TouchableOpacity, View } from 'react-native';
 import AnimatedButton, { ButtonState } from './AnimatedButton';
 
@@ -12,8 +12,6 @@ interface ProductCardProps {
   dimension_formatted?: string;
   description: string;
   image?: string;
-  price?: number;
-  onAddToCart: () => void;
 }
 
 export default function ProductCard({
@@ -22,8 +20,6 @@ export default function ProductCard({
   dimension_formatted,
   description,
   image,
-  price,
-  onAddToCart,
 }: ProductCardProps) {
   const [addToCartState, setAddToCartState] = useState<ButtonState>('idle');
   const addToCart = useCartStore((state) => state.addItem);
@@ -41,9 +37,7 @@ export default function ProductCard({
 
     setAddToCartState('loading');
     
-    try {
-      onAddToCart();
-      
+    try {      
       const success = await addToCart({
         id,
         name,
@@ -61,6 +55,15 @@ export default function ProductCard({
       setAddToCartState('error');
     }
   };
+
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        setAddToCartState("idle");
+      };
+    }, [])
+  );
 
   return (
     <TouchableOpacity 
