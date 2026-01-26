@@ -77,6 +77,7 @@ export default function RelatedProducts({ category, currentProductId }: RelatedP
               dimension_formatted={item.dimensions?.formatted}
               description={item.description}
               image={item.image_url_thumbnail}
+              price={item.price}
               onAddToCart={() => handleAddToCart(item.id)}
             />
           </View>

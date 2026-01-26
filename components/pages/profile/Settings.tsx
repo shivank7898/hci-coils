@@ -1,9 +1,11 @@
 import AnimatedButton, { ButtonState } from '@/components/shared/AnimatedButton';
+import { clearAuthData } from '@/helper/authHelper';
 import { useCartStore } from '@/store';
+import { useUserStore } from '@/store/userStore';
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import ProfileDashboardCards from './Dashboard';
 import ChangePasswordModal from './modals/ChangePasswordModal';
 import EditProfileModal from './modals/EditProfileModal';
 
@@ -12,42 +14,19 @@ export default function Settings() {
   const [changePasswordState, setChangePasswordState] = useState<ButtonState>('idle');
   const [editProfileModalVisible, setEditProfileModalVisible] = useState(false);
   const [changePasswordModalVisible, setChangePasswordModalVisible] = useState(false);
-  const cartItemsCount = useCartStore((state) => state.getTotalItems());
+  const { userData, user } = useUserStore();
+  const {clearCart} = useCartStore();
 
-  // TODO: Fetch from API
-  const [userInfo, setUserInfo] = useState({
-    fullName: 'HCI COILS',
-    email: 'user@hcicoils.in',
-    phone: '+1234567890',
-  });
+  // Get user info from store
+  const userInfo = {
+    fullName: userData?.fullName || user?.name || 'User',
+    email: userData?.email || user?.email || '',
+    phone: userData?.mobileNumber || '',
+  };
 
   // TODO: Fetch from API
   const totalOrders = 11;
   const totalEnquiries = 2;
-
-  const stats = [
-    {
-      id: 'orders',
-      title: 'Total Orders',
-      value: totalOrders.toString(),
-      description: 'Your total orders placed',
-      icon: 'bag-outline' as const,
-    },
-    {
-      id: 'cart',
-      title: 'Cart Items',
-      value: cartItemsCount.toString(),
-      description: 'Items in your cart',
-      icon: 'cart-outline' as const,
-    },
-    {
-      id: 'enquiries',
-      title: 'Total Enquires',
-      value: totalEnquiries.toString(),
-      description: 'Your total enquiries placed',
-      icon: 'help-circle-outline' as const,
-    },
-  ];
 
   const handleEditProfile = async () => {
     setEditProfileState('loading');
@@ -58,11 +37,7 @@ export default function Settings() {
 
   const handleSaveProfile = (data: { fullName: string; phone: string }) => {
     // TODO: Call API to update profile
-    setUserInfo((prev) => ({
-      ...prev,
-      fullName: data.fullName,
-      phone: data.phone,
-    }));
+    // After API success, update userData in store
     console.log('Profile updated:', data);
   };
 
@@ -82,7 +57,7 @@ export default function Settings() {
     console.log('Password updated');
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     Alert.alert(
       'Logout',
       'Are you sure you want to logout?',
@@ -91,9 +66,11 @@ export default function Settings() {
         {
           text: 'Logout',
           style: 'destructive',
-          onPress: () => {
-            // TODO: Implement logout logic
-            router.replace('/(auth)/sign-in');
+          onPress: async () => {
+            // Clear auth data
+            await clearAuthData();
+            // Clear cart
+            await clearCart();
           },
         },
       ]
@@ -107,30 +84,11 @@ export default function Settings() {
         contentContainerClassName="p-4 pb-8"
         showsVerticalScrollIndicator={false}
       >
-        {/* Dashboard Stats Cards - 3 in a row */}
-        <View className="flex-row gap-2 mb-4">
-          {stats.map((stat) => (
-            <View
-              key={stat.id}
-              className="bg-surface rounded-lg p-3 border border-default/10 flex-1"
-            >
-              <View className="items-center mb-2">
-                <View className="w-8 h-8 rounded-lg bg-accent/10 items-center justify-center mb-1">
-                  <Ionicons name={stat.icon} size={16} color="#3fbbc0" />
-                </View>
-              </View>
-              <Text className="font-body text-muted text-xs text-center mb-1" numberOfLines={1}>
-                {stat.title}
-              </Text>
-              <Text className="font-heading text-accent text-2xl text-center mb-1">
-                {stat.value}
-              </Text>
-              <Text className="font-body text-muted text-xs text-center" numberOfLines={2}>
-                {stat.description}
-              </Text>
-            </View>
-          ))}
-        </View>
+        {/* Dashboard Stats Cards */}
+        <ProfileDashboardCards 
+          totalOrders={totalOrders}
+          totalEnquiries={totalEnquiries}
+        />
 
         {/* Personal Information and Account Settings Cards */}
         <View className="flex-row gap-3 flex-wrap mb-4">

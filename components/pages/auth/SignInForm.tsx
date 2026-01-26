@@ -1,9 +1,13 @@
 // components/pages/auth/SignInForm.tsx
+import { signIn } from '@/api/mutation';
 import { CustomInput } from '@/components/shared';
+import AnimatedButton, { ButtonState } from '@/components/shared/AnimatedButton';
+import { storeAuthData } from '@/helper/authHelper';
+import { useCartStore } from '@/store';
 import { router } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 export type SignInFormData = {
@@ -12,7 +16,9 @@ export type SignInFormData = {
 };
 
 export default function SignInForm() {
-  const [isLoading, setIsLoading] = useState(false);
+  const [buttonState, setButtonState] = useState<ButtonState>('idle');
+  const [errorMessage, setErrorMessage] = useState<string>('');
+  const buttonStateRef = useRef<ButtonState>('idle');
   const { control, handleSubmit } = useForm<SignInFormData>({
     defaultValues: {
       email: '',
@@ -21,19 +27,61 @@ export default function SignInForm() {
   });
 
   const onSubmit = async (data: SignInFormData) => {
-    setIsLoading(true);
+    setButtonState('loading');
+    setErrorMessage('');
     try {
-      // TODO: Integrate with auth API
-      console.log('Sign in data:', data);
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      // router.replace('/(tabs)'); // Navigate to home after successful login
+      const response = await signIn({
+        email: data.email,
+        password: data.password,
+      });
+
+      if (!response || !response.success || !response.token) {
+        const errorMsg = response?.message || 'Invalid email or password. Please try again.';
+        setErrorMessage(errorMsg);
+        buttonStateRef.current = 'error';
+        setButtonState('error');
+        return;
+      }
+
+      // Store authentication data
+      await storeAuthData({
+        token: response.token,
+        userData: response.userData,
+        user: response.user,
+      });
+
+      // Sync cart from server after successful login
+      try {
+        await useCartStore.getState().syncCart();
+      } catch (error) {
+        console.error('Error syncing cart after login:', error);
+        // Continue with login even if cart sync fails
+      }
+
+      buttonStateRef.current = 'success';
+      setButtonState('success');
     } catch (error) {
       console.error('Sign in error:', error);
-    } finally {
-      setIsLoading(false);
+      setErrorMessage('Network error. Please check your connection and try again.');
+      buttonStateRef.current = 'error';
+      setButtonState('error');
     }
   };
+
+  const handleAnimationFinish = () => {
+    const currentState = buttonStateRef.current;
+    
+    if (currentState === 'success') {
+      router.replace('/(tabs)');
+      buttonStateRef.current = 'idle';
+      setButtonState('idle');
+      setErrorMessage('');
+    } else {
+      buttonStateRef.current = 'idle';
+      setButtonState('idle');
+    }
+  };
+
 
   return (
     <KeyboardAwareScrollView
@@ -48,7 +96,9 @@ export default function SignInForm() {
       extraScrollHeight={100}
       keyboardShouldPersistTaps="handled"
     >
-      <View className="bg-surface rounded-2xl p-6 border border-default/10">
+      <View 
+        className="bg-surface rounded-2xl p-6"
+        style={{ borderWidth: 1, borderColor: 'rgba(68, 68, 68, 0.1)' }}>
         {/* Header */}
         <View className="items-center mb-6">
           <Text className="font-heading text-heading text-3xl mb-2">
@@ -92,33 +142,31 @@ export default function SignInForm() {
 
         {/* Forgot Password */}
         <TouchableOpacity
-          onPress={() => {
-            // TODO: Navigate to forgot password page
-            console.log('Forgot password pressed');
-          }}
+          onPress={() => router.push('/(auth)/forget-password')}
           className="self-end mb-6"
         >
           <Text className="font-body text-accent text-sm">Forgot Password?</Text>
         </TouchableOpacity>
 
         {/* Sign In Button */}
-        <TouchableOpacity
+        <AnimatedButton
+          state={buttonState}
           onPress={handleSubmit(onSubmit)}
-          disabled={isLoading}
-          className={`bg-accent rounded-lg py-3.5 items-center ${
-            isLoading ? 'opacity-50' : ''
-          }`}
-          activeOpacity={0.8}
-        >
-          {isLoading ? (
-            <View className="flex-row items-center gap-2">
-              <ActivityIndicator size="small" color="#ffffff" />
-              <Text className="font-heading text-contrast text-base">Signing In...</Text>
-            </View>
-          ) : (
-            <Text className="font-heading text-contrast text-base">Sign In</Text>
-          )}
-        </TouchableOpacity>
+          idleText="Sign In"
+          loadingText="Signing In..."
+          style={{ height: 50 }}
+          textSize="base"
+          onAnimationFinish={handleAnimationFinish}
+        />
+
+        {/* Error Message Display */}
+        {errorMessage && buttonState === 'error' && (
+          <View className="mt-3 p-3 bg-red-50 rounded-lg border border-red-200">
+            <Text className="font-body text-red-600 text-sm text-center">
+              {errorMessage}
+            </Text>
+          </View>
+        )}
 
         {/* Sign Up Link */}
         <View className="flex-row items-center justify-center mt-6">

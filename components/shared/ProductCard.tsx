@@ -1,4 +1,5 @@
 import { useCartStore } from '@/store';
+import { useUserStore } from '@/store/userStore';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -11,6 +12,7 @@ interface ProductCardProps {
   dimension_formatted?: string;
   description: string;
   image?: string;
+  price?: number;
   onAddToCart: () => void;
 }
 
@@ -20,35 +22,43 @@ export default function ProductCard({
   dimension_formatted,
   description,
   image,
+  price,
   onAddToCart,
 }: ProductCardProps) {
-  const [isAuthenticated, setIsAuthenticated] = useState(true);
   const [addToCartState, setAddToCartState] = useState<ButtonState>('idle');
   const addToCart = useCartStore((state) => state.addItem);
+  const { userData } = useUserStore();
 
   const handleViewProduct = () => {
     router.push(`/(tabs)/product-detail?id=${id}`);
   };
 
   const handleAddToCart = async () => {
-    if (isAuthenticated) {
-      // Start adding animation
-      setAddToCartState('loading');
-      
-      // Simulate adding delay (you can remove this in production)
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      
-      // Call the passed onAddToCart for any custom logic
+    if (!userData) {
+      router.push('/(auth)/sign-in');
+      return;
+    }
+
+    setAddToCartState('loading');
+    
+    try {
       onAddToCart();
       
-      // Add to cart store
-      addToCart({ id, name, dimension_formatted, description, image } as any);
+      const success = await addToCart({
+        id,
+        name,
+        dimension_formatted,
+        description,
+        image,
+      });
       
-      // Show success animation
-      setAddToCartState('success');
-    } else {
-      console.log('Not authenticated, redirecting to sign in');
-      router.push('/(auth)/sign-in');
+      if (success) {
+        setAddToCartState('success');
+      } else {
+        setAddToCartState('error');
+      }
+    } catch (error) {
+      setAddToCartState('error');
     }
   };
 

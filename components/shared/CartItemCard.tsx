@@ -44,7 +44,6 @@ export default function CartItemCard({
   return (
     <View className="bg-surface border border-default/10 rounded-2xl p-4 mb-3">
       <View className="flex-row">
-        {/* Product Image */}
         <TouchableOpacity
           onPress={handleViewProduct}
           activeOpacity={0.8}
@@ -63,23 +62,18 @@ export default function CartItemCard({
           </View>
         </TouchableOpacity>
 
-        {/* Product Info */}
         <View className="flex-1">
-          {/* Name + Dimensions */}
           <TouchableOpacity onPress={handleViewProduct} activeOpacity={0.8}>
-            <Text className="font-subheading text-base mb-1" numberOfLines={1}>
+            <Text className="font-subheading text-base mb-2" numberOfLines={1}>
               {dimension_formatted ? `${dimension_formatted} ${name}` : name}
             </Text>
           </TouchableOpacity>
 
-          {/* Description */}
           <Text className="font-body text-default text-xs mb-2" numberOfLines={2}>
             {description}
           </Text>
 
-          {/* Quantity Controls + Delete */}
           <View className="flex-row items-center justify-between">
-            {/* Quantity Controls */}
             <View className="flex-row items-center bg-default/5 rounded-lg">
               <TouchableOpacity
                 onPress={onDecrement}
@@ -102,7 +96,6 @@ export default function CartItemCard({
               </TouchableOpacity>
             </View>
 
-            {/* Delete Button */}
             <TouchableOpacity
               onPress={handleRemove}
               className="w-8 h-8 items-center justify-center"

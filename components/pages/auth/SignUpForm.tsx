@@ -1,9 +1,11 @@
 // components/pages/auth/SignUpForm.tsx
+import { signUp } from '@/api/mutation';
 import { CustomInput } from '@/components/shared';
+import AnimatedButton, { ButtonState } from '@/components/shared/AnimatedButton';
 import { router } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 export type SignUpFormData = {
@@ -18,8 +20,10 @@ export type SignUpFormData = {
 };
 
 export default function SignUpForm() {
-  const [isLoading, setIsLoading] = useState(false);
-  const { control, handleSubmit, watch } = useForm<SignUpFormData>({
+  const [buttonState, setButtonState] = useState<ButtonState>('idle');
+  const [verificationEmail, setVerificationEmail] = useState<string>('');
+  const buttonStateRef = useRef<ButtonState>('idle');
+  const { control, handleSubmit, watch, formState: { errors } } = useForm<SignUpFormData>({
     defaultValues: {
       companyName: '',
       gstNumber: '',
@@ -32,20 +36,57 @@ export default function SignUpForm() {
     },
   });
 
+  console.log(errors);
+
   const password = watch('password');
 
   const onSubmit = async (data: SignUpFormData) => {
-    setIsLoading(true);
+    setButtonState('loading');
     try {
-      // TODO: Integrate with auth API
-      console.log('Sign up data:', data);
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      // router.replace('/(tabs)'); // Navigate to home after successful registration
+      // Prepare payload matching API requirements
+      const payload = {
+        companyName: data.companyName,
+        fullName: data.fullName,
+        email: data.email,
+        phone: data.phone,
+        password: data.password,
+        ...(data.gstNumber && { gstNumber: data.gstNumber }),
+        ...(data.address && { address: data.address }),
+      };
+
+      const response = await signUp(payload);
+
+      if (response?.success) {
+        // Store email for navigation after animation completes
+        setVerificationEmail(response.email || data.email);
+        buttonStateRef.current = 'success';
+        setButtonState('success');
+      } else {
+        // API returned error response (success: false)
+        buttonStateRef.current = 'error';
+        setButtonState('error');
+      }
     } catch (error) {
       console.error('Sign up error:', error);
-    } finally {
-      setIsLoading(false);
+      buttonStateRef.current = 'error';
+      setButtonState('error');
+    }
+  };
+
+  const handleAnimationFinish = () => {
+    const currentState = buttonStateRef.current;
+    if (currentState === 'success') {
+      // Navigate to OTP verification page after success animation completes
+      router.push({
+        pathname: '/(auth)/otp-verification',
+        params: { email: verificationEmail },
+      });
+      buttonStateRef.current = 'idle';
+      setButtonState('idle');
+    } else if (currentState === 'error') {
+      // Reset to idle after error animation completes
+      buttonStateRef.current = 'idle';
+      setButtonState('idle');
     }
   };
 
@@ -62,7 +103,9 @@ export default function SignUpForm() {
       extraScrollHeight={100}
       keyboardShouldPersistTaps="handled"
     >
-      <View className="bg-surface rounded-2xl p-6 border border-default/10">
+      <View 
+        className="bg-surface rounded-2xl p-6"
+        style={{ borderWidth: 1, borderColor: 'rgba(68, 68, 68, 0.1)' }}>
         {/* Header */}
         <View className="items-center mb-6">
           <Text className="font-heading text-heading text-3xl mb-2">
@@ -94,8 +137,8 @@ export default function SignUpForm() {
           autoCapitalize="characters"
           rules={{
             pattern: {
-              value: /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/,
-              message: 'Invalid GST number format',
+              value: /^[0-9A-Za-z]{15}$/,
+              message: 'GST number must be exactly 15 characters',
             },
           }}
         />
@@ -185,23 +228,15 @@ export default function SignUpForm() {
         />
 
         {/* Create Account Button */}
-        <TouchableOpacity
+        <AnimatedButton
+          state={buttonState}
           onPress={handleSubmit(onSubmit)}
-          disabled={isLoading}
-          className={`bg-accent rounded-lg py-3.5 items-center mt-2 ${
-            isLoading ? 'opacity-50' : ''
-          }`}
-          activeOpacity={0.8}
-        >
-          {isLoading ? (
-            <View className="flex-row items-center gap-2">
-              <ActivityIndicator size="small" color="#ffffff" />
-              <Text className="font-heading text-contrast text-base">Creating Account...</Text>
-            </View>
-          ) : (
-            <Text className="font-heading text-contrast text-base">Create Account</Text>
-          )}
-        </TouchableOpacity>
+          idleText="Create Account"
+          loadingText="Creating Account..."
+          style={{ height: 50, marginTop: 8 }}
+          textSize="base"
+          onAnimationFinish={handleAnimationFinish}
+        />
 
         {/* Sign In Link */}
         <View className="flex-row items-center justify-center mt-6">

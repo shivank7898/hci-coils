@@ -1,10 +1,10 @@
-import { SuccessAnimation } from '@/assets';
+import { ErrorAnimation, SuccessAnimation } from '@/assets';
 import { Ionicons } from '@expo/vector-icons';
 import LottieView from 'lottie-react-native';
 import React from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View, ViewStyle } from 'react-native';
 
-export type ButtonState = 'idle' | 'loading' | 'success';
+export type ButtonState = 'idle' | 'loading' | 'success' | 'error';
 
 interface AnimatedButtonProps {
   state: ButtonState;
@@ -43,9 +43,9 @@ export default function AnimatedButton({
       className="rounded-lg overflow-hidden"
       style={[
         {
-          backgroundColor: state === 'success' ? '#ffffff' : backgroundColor,
-          borderWidth: state === 'success' ? 2 : 0,
-          borderColor: state === 'success' ? backgroundColor : 'transparent',
+          backgroundColor: state === 'success' || state === 'error' ? '#ffffff' : backgroundColor,
+          borderWidth: state === 'success' || state === 'error' ? 2 : 0,
+          borderColor: state === 'success' || state === 'error' ? backgroundColor : 'transparent',
         },
         style,
       ]}
@@ -65,6 +65,16 @@ export default function AnimatedButton({
             <LottieView
               source={SuccessAnimation}
               style={{ width: 60, height: 60 }}
+              autoPlay
+              loop={false}
+              onAnimationFinish={onAnimationFinish}
+            />
+          </View>
+        ) : state === 'error' ? (
+          <View className="items-center justify-center">
+            <LottieView
+              source={ErrorAnimation}
+              style={{ width: 30, height: 30 }}
               autoPlay
               loop={false}
               onAnimationFinish={onAnimationFinish}

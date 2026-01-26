@@ -1,4 +1,4 @@
-﻿import AnimatedButton, { ButtonState } from '@/components/shared/AnimatedButton';
+import AnimatedButton, { ButtonState } from '@/components/shared/AnimatedButton';
 import CartItemCard from '@/components/shared/CartItemCard';
 import { useCartStore } from '@/store';
 import { Ionicons } from '@expo/vector-icons';
@@ -14,23 +14,13 @@ export default function CartScreen() {
 
   const handlePlaceOrder = async () => {
     setPlaceOrderState('loading');
-    
-    // Simulate order processing
     await new Promise((resolve) => setTimeout(resolve, 800));
-    
-    // TODO: Navigate to order placement or checkout
-    console.log('Place Order pressed');
     setPlaceOrderState('success');
   };
 
   const handleEnquiry = async () => {
     setEnquiryState('loading');
-    
-    // Simulate enquiry processing
     await new Promise((resolve) => setTimeout(resolve, 600));
-    
-    // TODO: Submit enquiry about cart products
-    console.log('Enquiry submitted for cart items:', items);
     setEnquiryState('success');
   };
 
@@ -47,7 +37,7 @@ export default function CartScreen() {
         { 
           text: 'Remove All', 
           style: 'destructive', 
-          onPress: () => clearCart() 
+          onPress: async () => await clearCart() 
         },
       ]
     );
@@ -64,17 +54,14 @@ export default function CartScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      {/* Header with Remove All Button */}
       <View className="px-4 pt-4 pb-2">
         <View className="flex-row items-center justify-end">
           <View className="flex-1">
-            {/* <Text className="font-heading text-heading text-2xl">Cart</Text> */}
             <Text className="font-body text-default text-sm mt-1">
               {items.length} {items.length === 1 ? 'item' : 'items'} in your cart
             </Text>
           </View>
           
-          {/* Remove All Button */}
           <TouchableOpacity
             onPress={handleRemoveAll}
             className="bg-red-50 px-3 py-2 rounded-lg flex-row items-center gap-1"
@@ -88,21 +75,20 @@ export default function CartScreen() {
         </View>
       </View>
 
-      {/* Cart Items List */}
       <FlatList
         data={items}
-        keyExtractor={(item) => item.product.id.toString()}
+        keyExtractor={(item) => item.id.toString()}
         renderItem={({ item }) => (
           <CartItemCard
-            id={item.product.id}
-            name={item.product.name}
-            dimension_formatted={item.product.dimensions?.formatted}
-            description={item.product.description}
-            image={item.product.image_url}
+            id={item.id}
+            name={item.name}
+            dimension_formatted={item.dimension_formatted}
+            description={item.description}
+            image={item.image}
             quantity={item.quantity}
-            onIncrement={() => updateQuantity(item.product.id, item.quantity + 1)}
-            onDecrement={() => updateQuantity(item.product.id, item.quantity - 1)}
-            onRemove={() => removeItem(item.product.id)}
+            onIncrement={async () => await updateQuantity(item.id, item.quantity + 1)}
+            onDecrement={async () => await updateQuantity(item.id, item.quantity - 1)}
+            onRemove={async () => await removeItem(item.id)}
           />
         )}
         contentContainerStyle={{
@@ -113,11 +99,8 @@ export default function CartScreen() {
         showsVerticalScrollIndicator={false}
       />
 
-      {/* Bottom Action Buttons */}
       <View className="absolute bottom-0 left-0 right-0 bg-surface border-t border-default/10 px-4 py-4">
-        {/* Place Order & Enquiry Buttons - Equal Width */}
         <View className="flex-row gap-3 mb-3">
-          {/* Place Order Button - Animated */}
           <View className="flex-1">
             <AnimatedButton
               state={placeOrderState}
@@ -150,7 +133,6 @@ export default function CartScreen() {
           </View>
         </View>
 
-        {/* Continue Shopping Button */}
         <TouchableOpacity
           onPress={handleContinueShopping}
           className="bg-green-600 rounded-lg py-3.5 items-center flex-row justify-center gap-2"

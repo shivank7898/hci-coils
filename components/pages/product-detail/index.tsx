@@ -1,9 +1,13 @@
 import { getProductById } from '@/api/queries';
+import AnimatedButton, { ButtonState } from '@/components/shared/AnimatedButton';
 import Breadcrumb from '@/components/shared/Breadcrumb';
+import { useCartStore } from '@/store';
+import { useUserStore } from '@/store/userStore';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
-import React from 'react';
-import { ActivityIndicator, Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { router } from 'expo-router';
+import React, { useState } from 'react';
+import { ActivityIndicator, Image, ScrollView, Text, View } from 'react-native';
 import RelatedProducts from './RelatedProducts';
 
 interface ProductDetailScreenProps {
@@ -18,10 +22,41 @@ export default function ProductDetailScreen({ productId }: ProductDetailScreenPr
   });
 
   const product = data?.data;
+  const addToCart = useCartStore((state) => state.addItem);
+  const { userData } = useUserStore();
+  const [addToCartState, setAddToCartState] = useState<ButtonState>('idle');
 
-  const handleAddToCart = () => {
-    console.log('Add to cart:', productId);
-    // TODO: Add to cart functionality
+  const handleAddToCart = async () => {
+    // Check if user is authenticated
+    if (!userData) {
+      router.push('/(auth)/sign-in');
+      return;
+    }
+
+    if (!product) return;
+
+    setAddToCartState('loading');
+
+    try {
+      // Add to cart - only pass what's needed for display and API
+      const success = await addToCart({
+        id: product.id,
+        name: product.name,
+        dimension_formatted: product.dimensions?.formatted,
+        description: product.description,
+        image: product.image_url_thumbnail,
+        price: product.price,
+      });
+
+      if (success) {
+        setAddToCartState('success');
+      } else {
+        setAddToCartState('error');
+      }
+    } catch (error) {
+      console.error('Error adding to cart:', error);
+      setAddToCartState('error');
+    }
   };
 
   if (isLoading) {
@@ -120,16 +155,17 @@ export default function ProductDetailScreen({ productId }: ProductDetailScreenPr
           </View>
 
           {/* Add to Cart Button */}
-          <TouchableOpacity
+          <AnimatedButton
+            state={addToCartState}
             onPress={handleAddToCart}
-            className="bg-accent rounded-lg py-4 items-center flex-row justify-center gap-2"
-            activeOpacity={0.8}
-          >
-            <Ionicons name="cart-outline" size={20} color="#ffffff" />
-            <Text className="font-heading text-contrast text-base">
-              Add to Cart
-            </Text>
-          </TouchableOpacity>
+            idleText="Add to Cart"
+            loadingText="Adding..."
+            idleIcon="cart-outline"
+            style={{ height: 50, paddingVertical: 12 }}
+            textSize="base"
+            iconSize={20}
+            onAnimationFinish={() => setAddToCartState('idle')}
+          />
         </View>
 
         {/* Related Products */}
