@@ -1,7 +1,15 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import React from 'react';
-import { ActivityIndicator, Alert, Image, Text, TouchableOpacity, View } from 'react-native';
+import React, { useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  Image,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 
 interface CartItemCardProps {
   id: number;
@@ -14,8 +22,12 @@ interface CartItemCardProps {
   isRemoving?: boolean;
   onIncrement: () => void;
   onDecrement: () => void;
+  onQuantityChange?: (newQuantity: number) => void;
   onRemove: () => void;
 }
+
+const MIN_QUANTITY = 1;
+const MAX_QUANTITY = 9999;
 
 export default function CartItemCard({
   id,
@@ -28,8 +40,24 @@ export default function CartItemCard({
   isRemoving = false,
   onIncrement,
   onDecrement,
+  onQuantityChange,
   onRemove,
 }: CartItemCardProps) {
+  const [isQuantityFocused, setIsQuantityFocused] = useState(false);
+  const [quantityInput, setQuantityInput] = useState(String(quantity));
+
+  const handleQuantityBlur = () => {
+    const parsed = parseInt(quantityInput.replace(/[^0-9]/g, ''), 10);
+    const clamped = Number.isNaN(parsed) || parsed < MIN_QUANTITY
+      ? MIN_QUANTITY
+      : Math.min(parsed, MAX_QUANTITY);
+    setQuantityInput(String(clamped));
+    if (onQuantityChange && clamped !== quantity) {
+      onQuantityChange(clamped);
+    }
+    setIsQuantityFocused(false);
+  };
+
   const handleRemove = () => {
     if (isRemoving) return;
     
@@ -95,13 +123,22 @@ export default function CartItemCard({
                 <Ionicons name="remove" size={18} color="#3fbbc0" />
               </TouchableOpacity>
 
-              <View className="px-3">
-                {isUpdatingQuantity ? (
-                  <ActivityIndicator size="small" color="#3fbbc0" />
-                ) : (
-                  <Text className="font-subheading text-base">{quantity}</Text>
-                )}
-              </View>
+              <TextInput
+                value={isQuantityFocused ? quantityInput : String(quantity)}
+                onChangeText={(t) => setQuantityInput(t.replace(/[^0-9]/g, ''))}
+                onFocus={() => {
+                  setQuantityInput(String(quantity));
+                  setIsQuantityFocused(true);
+                }}
+                onBlur={handleQuantityBlur}
+                onSubmitEditing={handleQuantityBlur}
+                keyboardType="number-pad"
+                maxLength={4}
+                editable={!isUpdatingQuantity && !isRemoving}
+                className="font-subheading text-base text-center min-w-[32px] px-1 py-0"
+                style={{ color: '#444444' }}
+                selectTextOnFocus
+              />
 
               <TouchableOpacity
                 onPress={onIncrement}

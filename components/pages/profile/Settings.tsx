@@ -4,18 +4,30 @@ import { useCartStore } from '@/store';
 import { useUserStore } from '@/store/userStore';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import { Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, ScrollView, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import ProfileDashboardCards from './Dashboard';
 import ChangePasswordModal from './modals/ChangePasswordModal';
 import EditProfileModal from './modals/EditProfileModal';
 
+const STATS_ROW_MAX_WIDTH = 720;
+const SECTION_GRID_BREAKPOINT = 768;
+const SECTION_GAP = 8;
+
 export default function Settings() {
+  const { width } = useWindowDimensions();
   const [editProfileState, setEditProfileState] = useState<ButtonState>('idle');
   const [changePasswordState, setChangePasswordState] = useState<ButtonState>('idle');
   const [editProfileModalVisible, setEditProfileModalVisible] = useState(false);
   const [changePasswordModalVisible, setChangePasswordModalVisible] = useState(false);
   const { userData, user } = useUserStore();
   const {clearCart} = useCartStore();
+
+  const sectionColumns = width >= SECTION_GRID_BREAKPOINT ? 2 : 1;
+  const sectionItemWidth =
+    sectionColumns > 1
+      ? (width - 32 - SECTION_GAP * (sectionColumns - 1)) / sectionColumns
+      : undefined;
+  const gap = SECTION_GAP;
 
   // Get user info from store
   const userInfo = {
@@ -81,19 +93,23 @@ export default function Settings() {
     <>
       <ScrollView
         className="flex-1 bg-background"
-        contentContainerClassName="p-4 pb-8"
+        contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
         showsVerticalScrollIndicator={false}
       >
-        {/* Dashboard Stats Cards */}
-        <ProfileDashboardCards 
-          totalOrders={totalOrders}
-          totalEnquiries={totalEnquiries}
-        />
+        {/* Stats row - max-width so boxes don't stretch on big screens */}
+        <View style={{ width: '100%', maxWidth: STATS_ROW_MAX_WIDTH }} className="mb-4">
+          <ProfileDashboardCards 
+            totalOrders={totalOrders}
+            totalEnquiries={totalEnquiries}
+          />
+        </View>
 
-        {/* Personal Information and Account Settings Cards */}
-        <View className="flex-row gap-3 flex-wrap mb-4">
-          {/* Personal Information Card */}
-          <View className="bg-surface rounded-xl p-5 border border-default/10 flex-1" style={{ minWidth: '100%' }}>
+        {/* Personal Information and Account Settings - responsive grid, inline on big screens */}
+        <View className="flex-row flex-wrap mb-4" style={{ gap }}>
+          <View
+            className="bg-surface rounded-xl p-5 border border-default/10"
+            style={sectionColumns > 1 ? { width: sectionItemWidth } : { width: '100%' }}
+          >
             <Text className="font-heading text-heading text-xl mb-5">Personal Information</Text>
 
             <View className="mb-4">
@@ -124,8 +140,10 @@ export default function Settings() {
             />
           </View>
 
-          {/* Account Settings Card */}
-          <View className="bg-surface rounded-xl p-5 border border-default/10 flex-1" style={{ minWidth: '100%' }}>
+          <View
+            className="bg-surface rounded-xl p-5 border border-default/10"
+            style={sectionColumns > 1 ? { width: sectionItemWidth } : { width: '100%' }}
+          >
             <Text className="font-heading text-heading text-xl mb-5">Account Settings</Text>
 
             <View className="mb-5">
@@ -147,7 +165,7 @@ export default function Settings() {
           </View>
         </View>
 
-        {/* Logout Button */}
+        {/* Logout Button - no max-width */}
         <TouchableOpacity
           onPress={handleLogout}
           className="bg-red-50 border border-red-200 rounded-xl p-4 flex-row items-center justify-center gap-2"

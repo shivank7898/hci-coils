@@ -1,5 +1,6 @@
 import { getProducts } from '@/api/queries';
 import { ProductCard } from '@/components/shared';
+import { useResponsiveGrid } from '@/hooks';
 import { Ionicons } from '@expo/vector-icons';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import React, { forwardRef, useCallback, useImperativeHandle } from 'react';
@@ -41,6 +42,7 @@ const LatestProducts = forwardRef<LatestProductsHandle>((props, ref) => {
   });
 
   const products = data?.pages.flatMap(page => page?.data || []) || [];
+  const { numColumns, itemWidth, gap } = useResponsiveGrid(16);
 
   const loadMore = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -132,10 +134,10 @@ const LatestProducts = forwardRef<LatestProductsHandle>((props, ref) => {
         </View>
       </View>
 
-      {/* Products Grid */}
-      <View className="flex-row flex-wrap">
+      {/* Products Grid - responsive columns on big screens */}
+      <View className="flex-row flex-wrap" style={{ gap }}>
         {products.map((item, index) => (
-          <View key={`${item.id}-${index}`} className="w-1/2">
+          <View key={`${item.id}-${index}`} style={{ width: itemWidth }}>
             <ProductCard
               id={item.id}
               name={item.name}

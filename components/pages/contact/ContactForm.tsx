@@ -15,6 +15,8 @@ export type ContactFormData = {
   message: string;
 };
 
+const fullWidthButtonStyle = { alignSelf: 'stretch' as const };
+
 export default function ContactForm() {
   const [showSuccess, setShowSuccess] = useState(false);
   const { control, handleSubmit, reset } = useForm<ContactFormData>({
@@ -49,6 +51,7 @@ export default function ContactForm() {
         <TouchableOpacity
           onPress={() => setShowSuccess(false)}
           className="mt-6 bg-accent rounded-lg py-3 px-6"
+          style={fullWidthButtonStyle}
         >
           <Text className="font-heading text-contrast text-base">Send Another Message</Text>
         </TouchableOpacity>
@@ -136,13 +139,14 @@ export default function ContactForm() {
         }}
       />
 
-      {/* Submit Button */}
+      {/* Submit Button - full width on all screens */}
       <TouchableOpacity
         onPress={handleSubmit((data) => mutate(data))}
         disabled={isPending}
         className={`bg-accent rounded-lg py-3.5 items-center flex-row justify-center gap-2 ${
           isPending ? 'opacity-50' : ''
         }`}
+        style={fullWidthButtonStyle}
         activeOpacity={0.8}
       >
         {isPending ? (

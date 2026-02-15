@@ -1,22 +1,27 @@
 import { CertificateCategory, buildCertUrl } from '@/constants/certificate';
+import { useResponsiveGrid } from '@/hooks';
 import React from 'react';
 import { FlatList, Image, Text, View } from 'react-native';
+
+const CERT_GAP = 12;
 
 type Props = { category: CertificateCategory };
 
 export default function CertCategory({ category }: Props) {
+    const { numColumns, itemWidth } = useResponsiveGrid(32);
+
     return (
         <View className="mt-6 px-4">
             <Text className="font-heading text-default text-base mb-3">{category.name}</Text>
             <FlatList
                 data={category.items}
                 keyExtractor={(item) => item.title}
-                numColumns={2}
+                numColumns={numColumns}
                 scrollEnabled={false}
-                columnWrapperStyle={{ gap: 12 }}
-                contentContainerStyle={{ gap: 12 }}
+                columnWrapperStyle={numColumns > 1 ? { gap: CERT_GAP, marginBottom: CERT_GAP } : undefined}
+                contentContainerStyle={{ gap: CERT_GAP }}
                 renderItem={({ item }) => (
-                    <View className="flex-1">
+                    <View style={numColumns > 1 ? { width: itemWidth } : undefined} className={numColumns === 1 ? 'flex-1' : ''}>
                         <View className="rounded-lg overflow-hidden border border-default/10 bg-white shadow-sm">
                             <Image
                                 source={{ uri: buildCertUrl(item.endpoint) }}

@@ -31,20 +31,22 @@ export default function ProfileTabs({ activeTab, onTabChange }: ProfileTabsProps
               <TouchableOpacity
                 key={tab.id}
                 onPress={() => onTabChange(tab.id)}
-                className={`px-4 py-2 rounded-lg flex-row items-center gap-2 ${
+                className={`min-h-[44px] px-4 py-2.5 rounded-xl flex-row items-center justify-center gap-2 ${
                   isActive ? 'bg-accent' : 'bg-default/5'
                 }`}
+                style={{ minWidth: 44 }}
                 activeOpacity={0.7}
               >
                 <Ionicons
                   name={tab.icon}
-                  size={18}
+                  size={20}
                   color={isActive ? '#ffffff' : '#666666'}
                 />
                 <Text
                   className={`font-subheading text-sm ${
                     isActive ? 'text-white' : 'text-default'
                   }`}
+                  numberOfLines={1}
                 >
                   {tab.label}
                 </Text>

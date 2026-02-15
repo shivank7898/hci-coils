@@ -2,12 +2,15 @@ import AnimatedButton, { ButtonState } from '@/components/shared/AnimatedButton'
 import CartItemCard from '@/components/shared/CartItemCard';
 import { useDebounce } from '@/hooks';
 import { useCartStore } from '@/store';
+import { CartItem } from '@/types';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, FlatList, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, FlatList, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import EmptyCart from './EmptyCart';
-import { CartItem } from '@/types';
+
+const CART_BOTTOM_MAX_WIDTH = 480;
+const BIG_SCREEN_BREAKPOINT = 768;
 
 function CartItemRow({
   item,
@@ -50,12 +53,15 @@ function CartItemRow({
       isRemoving={isRemoving}
       onIncrement={() => setQty(q => q + 1)}
       onDecrement={() => setQty(q => Math.max(1, q - 1))}
+      onQuantityChange={(newQty) => setQty(Math.min(9999, Math.max(1, newQty)))}
       onRemove={() => removeItem(item.id)}
     />
   );
 }
 
 export default function CartScreen() {
+  const { width } = useWindowDimensions();
+  const isBigScreen = width >= BIG_SCREEN_BREAKPOINT;
   const { items, updateQuantity, removeItem, clearCart } = useCartStore();
   const [placeOrderState, setPlaceOrderState] = useState<ButtonState>('idle');
   const [enquiryState, setEnquiryState] = useState<ButtonState>('idle');
@@ -160,6 +166,13 @@ export default function CartScreen() {
       />
 
       <View className="absolute bottom-0 left-0 right-0 bg-surface border-t border-default/10 px-4 py-4">
+        <View
+          style={
+            isBigScreen
+              ? { maxWidth: CART_BOTTOM_MAX_WIDTH, alignSelf: 'center', width: '100%' }
+              : { width: '100%' }
+          }
+        >
         <View className="flex-row gap-3 mb-3">
           <View className="flex-1">
             <AnimatedButton
@@ -203,6 +216,7 @@ export default function CartScreen() {
             Continue Shopping
           </Text>
         </TouchableOpacity>
+        </View>
       </View>
     </View>
   );

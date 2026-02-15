@@ -1,14 +1,13 @@
-﻿import { ImageModal, PageHero } from '@/components/shared';
+import { ImageModal, PageHero } from '@/components/shared';
 import { buildGalleryUrl, GALLERY_IMAGES } from '@/constants';
+import { useResponsiveGrid } from '@/hooks';
 import { Image } from 'expo-image';
 import React, { useState } from 'react';
-import { Dimensions, Pressable, ScrollView, View } from 'react-native';
-
-const { width } = Dimensions.get('window');
-const IMAGE_SIZE = (width - 48) / 2;
+import { Pressable, ScrollView, View } from 'react-native';
 
 export default function GalleryScreen() {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const { itemWidth, gap } = useResponsiveGrid(32);
 
   const handleImagePress = (imageUrl: string) => {
     setSelectedImage(imageUrl);
@@ -22,19 +21,19 @@ export default function GalleryScreen() {
     <>
       <ScrollView
         className="flex-1 bg-background"
-        contentContainerClassName="pb-8"
+        contentContainerStyle={{ paddingBottom: 32 }}
         showsVerticalScrollIndicator={false}
       >
-        {/* Hero Section */}
+        {/* Hero Section - full width */}
         <PageHero
           icon="images"
           title="Gallery"
           subtitle="Explore our state-of-the-art facilities and manufacturing excellence"
         />
 
-        {/* Gallery Grid */}
+        {/* Gallery Grid - responsive columns, full width */}
         <View className="px-4">
-          <View className="flex-row flex-wrap gap-3">
+          <View className="flex-row flex-wrap" style={{ gap }}>
             {GALLERY_IMAGES.map((image) => {
               const imageUrl = buildGalleryUrl(image.endpoint);
               return (
@@ -43,8 +42,8 @@ export default function GalleryScreen() {
                   onPress={() => handleImagePress(imageUrl)}
                   className="bg-surface rounded-lg overflow-hidden border border-default/10"
                   style={{
-                    width: IMAGE_SIZE,
-                    height: IMAGE_SIZE,
+                    width: itemWidth,
+                    aspectRatio: 1,
                   }}
                 >
                   <Image

@@ -1,4 +1,4 @@
-﻿import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
@@ -31,7 +31,10 @@ export default function MoreScreen() {
     ];
 
     return (
-        <ScrollView className="flex-1 bg-background" contentContainerClassName="pb-32">
+        <ScrollView
+            className="flex-1 bg-background"
+            contentContainerStyle={{ paddingBottom: 128 }}
+        >
             <View className="p-4">
                 {menuItems.map((item) => (
                     <TouchableOpacity

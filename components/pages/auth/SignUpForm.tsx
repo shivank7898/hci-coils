@@ -8,6 +8,8 @@ import { useForm } from 'react-hook-form';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
+const AUTH_FORM_MAX_WIDTH = 420;
+
 export type SignUpFormData = {
   companyName: string;
   gstNumber?: string;
@@ -97,12 +99,20 @@ export default function SignUpForm() {
         paddingHorizontal: 20,
         paddingTop: 40,
         paddingBottom: 40,
+        alignItems: 'center',
       }}
       showsVerticalScrollIndicator={false}
       enableOnAndroid
       extraScrollHeight={100}
       keyboardShouldPersistTaps="handled"
     >
+      <View
+        style={{
+          width: '100%',
+          maxWidth: AUTH_FORM_MAX_WIDTH,
+          alignSelf: 'center',
+        }}
+      >
       <View 
         className="bg-surface rounded-2xl p-6"
         style={{ borderWidth: 1, borderColor: 'rgba(68, 68, 68, 0.1)' }}>
@@ -247,6 +257,7 @@ export default function SignUpForm() {
             <Text className="font-subheading text-accent text-sm">Sign In</Text>
           </TouchableOpacity>
         </View>
+      </View>
       </View>
     </KeyboardAwareScrollView>
   );

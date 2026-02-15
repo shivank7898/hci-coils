@@ -7,6 +7,8 @@ import React, { useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
+const AUTH_FORM_MAX_WIDTH = 420;
+
 export default function OTPVerificationForm() {
   const params = useLocalSearchParams();
   const email = (params.email as string) || '';
@@ -125,15 +127,24 @@ export default function OTPVerificationForm() {
         flexGrow: 1,
         justifyContent: 'center',
         paddingHorizontal: 20,
+        alignItems: 'center',
       }}
       showsVerticalScrollIndicator={false}
       enableOnAndroid
       extraScrollHeight={100}
       keyboardShouldPersistTaps="handled"
     >
-      <View 
-        className="bg-surface rounded-2xl p-6"
-        style={{ borderWidth: 1, borderColor: 'rgba(68, 68, 68, 0.1)' }}>
+      <View
+        style={{
+          width: '100%',
+          maxWidth: AUTH_FORM_MAX_WIDTH,
+          alignSelf: 'center',
+        }}
+      >
+        <View
+          className="bg-surface rounded-2xl p-6"
+          style={{ borderWidth: 1, borderColor: 'rgba(68, 68, 68, 0.1)' }}
+        >
         {/* Header */}
         <View className="items-center mb-6">
           <View className="w-16 h-16 rounded-full bg-accent/10 items-center justify-center mb-4">
@@ -214,6 +225,7 @@ export default function OTPVerificationForm() {
           <TouchableOpacity onPress={() => router.back()}>
             <Text className="font-subheading text-accent text-sm">Go Back</Text>
           </TouchableOpacity>
+        </View>
         </View>
       </View>
     </KeyboardAwareScrollView>

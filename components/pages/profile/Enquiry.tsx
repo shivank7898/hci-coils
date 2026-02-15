@@ -1,6 +1,7 @@
+import { useResponsiveGrid } from '@/hooks';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import { FlatList, Text, View } from 'react-native';
+import { FlatList, Text, useWindowDimensions, View } from 'react-native';
 import OrderCard, { OrderStatus } from './OrderCard';
 import OrderDetailsModal from './modals/OrderDetailsModal';
 
@@ -70,28 +71,40 @@ export default function Enquiry() {
     );
   }
 
+  const { width } = useWindowDimensions();
+  const { numColumns, itemWidth, gap } = useResponsiveGrid(32);
+  const effectiveNumColumns = width < 768 ? 1 : numColumns;
+  const effectiveItemWidth =
+    effectiveNumColumns > 1
+      ? (width - 32 - gap * (effectiveNumColumns - 1)) / effectiveNumColumns
+      : undefined;
+
   return (
     <View className="flex-1 bg-background">
       <FlatList
         data={enquiries}
         keyExtractor={(item) => item.id}
+        numColumns={effectiveNumColumns}
+        columnWrapperStyle={effectiveNumColumns > 1 ? { gap, marginBottom: gap } : undefined}
         renderItem={({ item }) => (
-          <OrderCard
-            orderId={item.id}
-            date={item.date}
-            items={item.items}
-            status={item.status}
-            onView={() => handleView(item.id)}
-            onAction={() => handlePlaceOrder(item.id)}
-            actionButtonText="Place Order"
-            actionButtonIcon="bag-check-outline"
-          />
+          <View style={effectiveNumColumns > 1 ? { width: effectiveItemWidth } : undefined}>
+            <OrderCard
+              orderId={item.id}
+              date={item.date}
+              items={item.items}
+              status={item.status}
+              onView={() => handleView(item.id)}
+              onAction={() => handlePlaceOrder(item.id)}
+              actionButtonText="Place Order"
+              actionButtonIcon="bag-check-outline"
+            />
+          </View>
         )}
         contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
         showsVerticalScrollIndicator={false}
       />
 
-{selectedEnquiry && (
+      {selectedEnquiry && (
         <OrderDetailsModal
           visible={!!selectedEnquiry}
           onClose={() => setSelectedEnquiry(null)}
@@ -99,7 +112,6 @@ export default function Enquiry() {
           products={selectedEnquiry.products}
         />
       )}
-
     </View>
   );
 }

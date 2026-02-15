@@ -1,4 +1,4 @@
-﻿import { CertCategory, PageHero } from '@/components/shared';
+import { CertCategory, PageHero } from '@/components/shared';
 import { EU_CERTS, GOVT_CERTS, ISO_CERTS } from '@/constants';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
@@ -8,10 +8,10 @@ export default function AboutScreen() {
     return (
         <ScrollView
             className="flex-1 bg-background"
-            contentContainerClassName="pb-8"
+            contentContainerStyle={{ paddingBottom: 32 }}
             showsVerticalScrollIndicator={false}
         >
-            {/* Hero Section */}
+            {/* Hero Section - full width */}
             <PageHero
                 icon="business"
                 title="About HCI COILS"

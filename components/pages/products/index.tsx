@@ -3,8 +3,11 @@ import Breadcrumb from '@/components/shared/Breadcrumb';
 import { downloadCatalogue } from '@/helper';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import ProductList from './ProductList';
+
+const HEADER_BUTTONS_MAX_WIDTH = 320;
+const BIG_SCREEN_BREAKPOINT = 768;
 
 interface ProductsScreenProps {
   categoryId?: string;
@@ -15,6 +18,8 @@ export default function ProductsScreen({
   categoryId = 'all', 
   categoryName = 'All Products' 
 }: ProductsScreenProps) {
+  const { width } = useWindowDimensions();
+  const isBigScreen = width >= BIG_SCREEN_BREAKPOINT;
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
   const [downloadState, setDownloadState] = useState<ButtonState>('idle');
 
@@ -45,13 +50,21 @@ export default function ProductsScreen({
       {/* Breadcrumb */}
       <Breadcrumb pageName={categoryName} />
 
-      {/* Header with Sort and Download Buttons */}
+      {/* Header with Sort and Download Buttons - right-aligned, max-width on big screens */}
       <View className="px-4 py-3 border-b border-default/10">
-        <View className="flex-row items-center justify-between gap-2">
+        <View
+          className="flex-row items-center gap-2"
+          style={
+            isBigScreen
+              ? { alignSelf: 'flex-end', maxWidth: HEADER_BUTTONS_MAX_WIDTH }
+              : { width: '100%' }
+          }
+        >
           {/* Sort Toggle Button */}
           <TouchableOpacity
             onPress={toggleSortOrder}
-            className="flex-1 bg-surface border border-default/10 rounded-lg px-4 py-2.5 flex-row items-center justify-center gap-2"
+            className={`bg-surface border border-default/10 rounded-lg px-4 py-2.5 flex-row items-center justify-center gap-2 ${!isBigScreen ? 'flex-1' : ''}`}
+            style={isBigScreen ? { minWidth: 120 } : undefined}
             activeOpacity={0.8}
             disabled={downloadState !== 'idle'}
           >
@@ -66,14 +79,14 @@ export default function ProductsScreen({
           </TouchableOpacity>
 
           {/* Download Catalogue Button */}
-          <View className="flex-1">
+          <View className={!isBigScreen ? 'flex-1' : undefined}>
             <AnimatedButton
               state={downloadState}
               onPress={handleDownloadCatalogue}
               idleText="Catalogue"
               loadingText="Downloading..."
               idleIcon="download-outline"
-              style={{ height: 42, paddingHorizontal: 16, paddingVertical: 10 }}
+              style={{ height: 42, paddingHorizontal: 16, paddingVertical: 10, minWidth: isBigScreen ? 120 : undefined }}
               textSize="xs"
               iconSize={18}
               onAnimationFinish={() => setDownloadState('idle')}

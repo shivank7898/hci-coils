@@ -2,19 +2,29 @@ import { AppHeader } from '@/components/shared';
 import { useCartStore } from '@/store';
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+
+const TAB_BREAKPOINT = 768;
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
+  const { width: windowWidth } = useWindowDimensions();
+  const isTab = windowWidth >= TAB_BREAKPOINT;
   const cartItemsCount = useCartStore((state) => state.getTotalItems());
+
+  const logoSize = isTab ? { maxWidth: 140, maxHeight: 44 } : { maxWidth: 96, maxHeight: 40 };
+  const tabBarHeight = isTab ? 72 + insets.bottom : 60 + insets.bottom;
+  const tabLabelFontSize = isTab ? 12 : 11;
+  const tabBarPaddingH = isTab ? 24 : 16;
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: '#f5f5f5' }}>
       <Image
         source={require('@/assets/images/croppedLogo.png')}
         resizeMode="contain"
-        className="object-cover max-w-24 max-h-10 mx-auto"
+        style={[styles.logo, logoSize]}
+        className="object-cover mx-auto"
       />
       <AppHeader onSearch={() => { }} />
 
@@ -26,10 +36,10 @@ export default function TabLayout() {
           tabBarShowLabel: true,
           tabBarStyle: {
             backgroundColor: '#ffffff',
-            height: 60 + insets.bottom,
+            height: tabBarHeight,
             paddingBottom: insets.bottom,
             paddingTop: 8,
-            paddingHorizontal: 16,
+            paddingHorizontal: tabBarPaddingH,
             borderTopWidth: 1,
             borderTopColor: 'rgba(0,0,0,0.08)',
             elevation: 8,
@@ -39,7 +49,7 @@ export default function TabLayout() {
             shadowRadius: 8,
           },
           tabBarLabelStyle: {
-            fontSize: 11,
+            fontSize: tabLabelFontSize,
             fontFamily: 'Roboto_500Medium',
             marginTop: 4,
             fontWeight: '500',
@@ -160,6 +170,9 @@ export default function TabLayout() {
 }
 
 const styles = StyleSheet.create({
+  logo: {
+    alignSelf: 'center',
+  },
   centerButton: {
     width: 56,
     height: 56,

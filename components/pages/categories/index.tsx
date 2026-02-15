@@ -1,11 +1,14 @@
-﻿import CategoryCard from '@/components/shared/CategoryCard';
+import CategoryCard from '@/components/shared/CategoryCard';
 import { PRODUCT_CATEGORIES } from '@/constants';
+import { useResponsiveGrid } from '@/hooks';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React from 'react';
 import { FlatList, Text, TouchableOpacity, View } from 'react-native';
 
 export default function CategoriesScreen() {
+  const { numColumns, itemWidth, gap } = useResponsiveGrid(32);
+
   const handleCategoryPress = (categoryId: string, categoryTitle: string) => {
     router.push({
       pathname: '/(tabs)/products',
@@ -16,9 +19,9 @@ export default function CategoriesScreen() {
   // Filter out "View all" category to maintain proper 2-column grid
   const filteredCategories = PRODUCT_CATEGORIES.filter(item => item.id !== 'all');
 
-  const renderCategoryItem = ({ item, index }: { item: typeof PRODUCT_CATEGORIES[0]; index: number }) => {
+  const renderCategoryItem = ({ item }: { item: typeof PRODUCT_CATEGORIES[0] }) => {
     return (
-      <View className="p-2 pt-4" style={{ width: '50%', minWidth: 150 }}>
+      <View className="pt-4" style={{ width: itemWidth }}>
         <CategoryCard
           title={item.title}
           categoryId={item.id}
@@ -66,8 +69,9 @@ export default function CategoriesScreen() {
         data={filteredCategories}
         keyExtractor={(item) => item.id}
         renderItem={renderCategoryItem}
-        numColumns={2}
-        contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: 100 }}
+        numColumns={numColumns}
+        columnWrapperStyle={numColumns > 1 ? { gap, marginBottom: gap } : undefined}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 100 }}
         showsVerticalScrollIndicator={false}
         ListFooterComponent={renderFooter}
       />

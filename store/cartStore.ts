@@ -1,4 +1,4 @@
-import { addCartItem, updateCartItem, removeCartItem, clearCartItems } from '@/api/mutation';
+import { addCartItem, clearCartItems, removeCartItem, updateCartItem } from '@/api/mutation';
 import { getCart } from '@/api/queries';
 import { CartApiItem, CartItem, CartState } from '@/types/cartTypes';
 import { create } from 'zustand';
@@ -7,7 +7,7 @@ import { asyncStorage } from './storage';
 import { useUserStore } from './userStore';
 
 const convertApiItemToCartItem = (apiItem: CartApiItem): CartItem => {
-  const dimension_formatted = `${apiItem.plength}/${apiItem.pwidth}/${apiItem.pheight}`;
+  const dimension_formatted = `${Number(apiItem.plength)}/${Number(apiItem.pwidth)}/${Number(apiItem.pheight)}`;
 
   return {
     id: apiItem.product_id,
