@@ -6,3 +6,6 @@ export const SIGNIN_ENDPOINT = '/signin.php';
 export const FORGOT_PASSWORD_ENDPOINT = '/forgot_password.php';
 export const RESEND_VERIFICATION_ENDPOINT = '/resend_verification.php';
 export const CART_ENDPOINT = '/cart_api.php';
+export const GET_PROFILE_ENDPOINT = '/get_profile.php';
+export const UPDATE_PROFILE_ENDPOINT = '/update_profile.php';
+export const CHANGE_PASSWORD_ENDPOINT = '/change_password.php';

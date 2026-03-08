@@ -1,11 +1,6 @@
 import { apiRequest } from '@/helper/apiHelper';
 import { AddCartItemResponse, UpdateCartItemResponse, RemoveCartItemResponse, ClearCartResponse } from '@/types/cartTypes';
-import { CART_ENDPOINT, CONTACT_ENDPOINT, FORGOT_PASSWORD_ENDPOINT, RESEND_VERIFICATION_ENDPOINT, SIGNIN_ENDPOINT, SIGNUP_ENDPOINT, VERIFY_EMAIL_ENDPOINT } from './endpoints';
-
-
-interface ApiResponse <T> {
-    data: T;
-}
+import { CART_ENDPOINT, CHANGE_PASSWORD_ENDPOINT, CONTACT_ENDPOINT, FORGOT_PASSWORD_ENDPOINT, RESEND_VERIFICATION_ENDPOINT, SIGNIN_ENDPOINT, SIGNUP_ENDPOINT, UPDATE_PROFILE_ENDPOINT, VERIFY_EMAIL_ENDPOINT } from './endpoints';
 
 export const submitContactForm = async (payload: {
     name: string;
@@ -192,3 +187,57 @@ export const clearCartItems = async () => {
 
     return response;
   };
+
+// Update profile
+export const updateProfile = async (payload: {
+  companyName?: string;
+  phone?: string;
+  gstNumber?: string;
+  address?: string;
+}) => {
+  const response = await apiRequest<{
+    success: boolean;
+    message?: string;
+    user?: {
+      id: number;
+      companyName: string;
+      email: string;
+      phone: string;
+      gstNumber: string | null;
+      address: string | null;
+      role: string;
+      status: number;
+      createdAt: string;
+      updatedAt: string;
+    };
+  }>({
+    url: UPDATE_PROFILE_ENDPOINT,
+    method: 'POST',
+    payload,
+    showErrorToast: false,
+  });
+
+  console.log('updateProfile response:', response);
+
+  return response;
+};
+
+// Change password
+export const changePassword = async (payload: {
+  currentPassword: string;
+  newPassword: string;
+}) => {
+  const response = await apiRequest<{
+    success: boolean;
+    message?: string;
+  }>({
+    url: CHANGE_PASSWORD_ENDPOINT,
+    method: 'POST',
+    payload,
+    showErrorToast: false,
+  });
+
+  console.log('changePassword response:', response);
+
+  return response;
+};

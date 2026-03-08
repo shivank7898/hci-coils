@@ -1,7 +1,8 @@
 import CustomInput from '@/components/shared/ui/CustomInput';
 import BaseModal from '@/components/shared/Modal';
+import AnimatedButton, { ButtonState } from '@/components/shared/AnimatedButton';
 import { useForm } from 'react-hook-form';
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 
 interface EditProfileFormData {
@@ -16,7 +17,7 @@ interface EditProfileModalProps {
     fullName: string;
     phone: string;
   };
-  onSave: (data: EditProfileFormData) => void;
+  onSave: (data: EditProfileFormData) => Promise<{ success: boolean; message?: string }>;
 }
 
 export default function EditProfileModal({
@@ -36,9 +37,52 @@ export default function EditProfileModal({
     },
   });
 
-  const onSubmit = (data: EditProfileFormData) => {
-    onSave(data);
-    onClose();
+  const [buttonState, setButtonState] = useState<ButtonState>('idle');
+  const buttonStateRef = useRef<ButtonState>('idle');
+  const [errorMessage, setErrorMessage] = useState<string>('');
+
+  const onSubmit = async (data: EditProfileFormData) => {
+    buttonStateRef.current = 'loading';
+    setButtonState('loading');
+    setErrorMessage('');
+
+    try {
+      const result = await onSave(data);
+
+      if (!result || !result.success) {
+        const message =
+          result?.message || 'Something went wrong while updating your profile.';
+        setErrorMessage(message);
+        buttonStateRef.current = 'error';
+        setButtonState('error');
+        return;
+      }
+
+      buttonStateRef.current = 'success';
+      setButtonState('success');
+    } catch (error) {
+      console.error('EditProfileModal submit error:', error);
+      const message =
+        error instanceof Error
+          ? error.message
+          : 'Something went wrong while updating your profile.';
+      setErrorMessage(message);
+      buttonStateRef.current = 'error';
+      setButtonState('error');
+    }
+  };
+
+  const handleAnimationFinish = () => {
+    const currentState = buttonStateRef.current;
+
+    if (currentState === 'success') {
+      buttonStateRef.current = 'idle';
+      setButtonState('idle');
+      onClose();
+    } else {
+      buttonStateRef.current = 'idle';
+      setButtonState('idle');
+    }
   };
 
   return (
@@ -73,6 +117,15 @@ export default function EditProfileModal({
           }}
         />
 
+        {/* Error message */}
+        {errorMessage && buttonState === 'error' && (
+          <View className="mt-3 p-3 bg-red-50 rounded-lg border border-red-200">
+            <Text className="font-body text-red-600 text-xs text-center">
+              {errorMessage}
+            </Text>
+          </View>
+        )}
+
         {/* Action Buttons */}
         <View className="flex-row justify-end gap-3 mt-4">
           <TouchableOpacity
@@ -83,13 +136,15 @@ export default function EditProfileModal({
             <Text className="font-subheading text-default text-sm">Cancel</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity
+          <AnimatedButton
+            state={buttonState}
             onPress={handleSubmit(onSubmit)}
-            className="px-6 py-2.5 rounded-lg bg-accent"
-            activeOpacity={0.8}
-          >
-            <Text className="font-subheading text-white text-sm">Save Changes</Text>
-          </TouchableOpacity>
+            idleText="Save Changes"
+            loadingText="Saving..."
+            style={{ paddingHorizontal: 24, height: 40, minWidth: 160 }}
+            textSize="sm"
+            onAnimationFinish={handleAnimationFinish}
+          />
         </View>
       </View>
     </BaseModal>

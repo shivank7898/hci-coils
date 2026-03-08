@@ -66,6 +66,7 @@
 
 - **Profile area**
   - Settings screen uses a responsive grid for sections (Personal Information, Account Settings) with inline layout on large screens and stacked layout on small screens.
+  - Personal info update and change password are fully wired to backend APIs with consistent `AnimatedButton` loading/success/error states and inline error messaging.
   - Profile stats row uses a max-width cap so cards don’t stretch too wide on large screens.
   - Orders and Enquiry lists show one card per row on small screens and switch to a responsive grid on larger screens.
 

@@ -1,6 +1,7 @@
 import BaseModal from '@/components/shared/Modal';
 import CustomInput from '@/components/shared/ui/CustomInput';
-import React from 'react';
+import AnimatedButton, { ButtonState } from '@/components/shared/AnimatedButton';
+import React, { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Text, TouchableOpacity, View } from 'react-native';
 
@@ -13,7 +14,9 @@ interface ChangePasswordFormData {
 interface ChangePasswordModalProps {
   visible: boolean;
   onClose: () => void;
-  onUpdate: (data: ChangePasswordFormData) => void;
+  onUpdate: (
+    data: ChangePasswordFormData
+  ) => Promise<{ success: boolean; message?: string }>;
 }
 
 export default function ChangePasswordModal({
@@ -36,9 +39,52 @@ export default function ChangePasswordModal({
 
   const newPassword = watch('newPassword');
 
-  const onSubmit = (data: ChangePasswordFormData) => {
-    onUpdate(data);
-    onClose();
+  const [buttonState, setButtonState] = useState<ButtonState>('idle');
+  const buttonStateRef = useRef<ButtonState>('idle');
+  const [errorMessage, setErrorMessage] = useState<string>('');
+
+  const onSubmit = async (data: ChangePasswordFormData) => {
+    buttonStateRef.current = 'loading';
+    setButtonState('loading');
+    setErrorMessage('');
+
+    try {
+      const result = await onUpdate(data);
+
+      if (!result || !result.success) {
+        const message =
+          result?.message || 'Something went wrong while updating your password.';
+        setErrorMessage(message);
+        buttonStateRef.current = 'error';
+        setButtonState('error');
+        return;
+      }
+
+      buttonStateRef.current = 'success';
+      setButtonState('success');
+    } catch (error) {
+      console.error('ChangePasswordModal submit error:', error);
+      const message =
+        error instanceof Error
+          ? error.message
+          : 'Something went wrong while updating your password.';
+      setErrorMessage(message);
+      buttonStateRef.current = 'error';
+      setButtonState('error');
+    }
+  };
+
+  const handleAnimationFinish = () => {
+    const currentState = buttonStateRef.current;
+
+    if (currentState === 'success') {
+      buttonStateRef.current = 'idle';
+      setButtonState('idle');
+      onClose();
+    } else {
+      buttonStateRef.current = 'idle';
+      setButtonState('idle');
+    }
   };
 
   const passwordRequirements = 'Password must be at least 8 characters long and include uppercase, lowercase, number, and special character';
@@ -94,6 +140,15 @@ export default function ChangePasswordModal({
           }}
         />
 
+        {/* Error message */}
+        {errorMessage && buttonState === 'error' && (
+          <View className="mt-3 p-3 bg-red-50 rounded-lg border border-red-200">
+            <Text className="font-body text-red-600 text-xs text-center">
+              {errorMessage}
+            </Text>
+          </View>
+        )}
+
         {/* Action Buttons */}
         <View className="flex-row justify-end gap-3 mt-4">
           <TouchableOpacity
@@ -104,13 +159,15 @@ export default function ChangePasswordModal({
             <Text className="font-subheading text-default text-sm">Cancel</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity
+          <AnimatedButton
+            state={buttonState}
             onPress={handleSubmit(onSubmit)}
-            className="px-6 py-2.5 rounded-lg bg-accent"
-            activeOpacity={0.8}
-          >
-            <Text className="font-subheading text-white text-sm">Update Password</Text>
-          </TouchableOpacity>
+            idleText="Update Password"
+            loadingText="Updating..."
+            style={{ paddingHorizontal: 24, height: 40, minWidth: 160 }}
+            textSize="sm"
+            onAnimationFinish={handleAnimationFinish}
+          />
         </View>
       </View>
     </BaseModal>

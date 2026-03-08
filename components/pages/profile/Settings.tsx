@@ -1,5 +1,7 @@
 import AnimatedButton, { ButtonState } from '@/components/shared/AnimatedButton';
 import { clearAuthData } from '@/helper/authHelper';
+import { changePassword, updateProfile } from '@/api/mutation';
+import { useApiMutation } from '@/hooks/useApiMutaion';
 import { useCartStore } from '@/store';
 import { useUserStore } from '@/store/userStore';
 import { Ionicons } from '@expo/vector-icons';
@@ -19,8 +21,59 @@ export default function Settings() {
   const [changePasswordState, setChangePasswordState] = useState<ButtonState>('idle');
   const [editProfileModalVisible, setEditProfileModalVisible] = useState(false);
   const [changePasswordModalVisible, setChangePasswordModalVisible] = useState(false);
-  const { userData, user } = useUserStore();
+  const { userData, user, token, setAuthData } = useUserStore();
   const {clearCart} = useCartStore();
+
+  const { mutateAsync: mutateUpdateProfile } = useApiMutation(updateProfile, {
+    showSuccessToast: false,
+    onSuccess: (response) => {
+      console.log('Update profile mutation success:', response);
+
+      if (!response || typeof response !== 'object') return;
+      const res = response as {
+        success?: boolean;
+        user?: {
+          id: number;
+          companyName: string;
+          email: string;
+          phone: string;
+        };
+      };
+
+      if (!res.success || !res.user || !token) return;
+
+      const updatedUserData = {
+        email: res.user.email,
+        fullName: res.user.companyName,
+        mobileNumber: res.user.phone,
+      };
+
+      const updatedUser = {
+        id: res.user.id,
+        name: res.user.companyName,
+        email: res.user.email,
+      };
+
+      setAuthData({
+        token,
+        userData: updatedUserData,
+        user: updatedUser,
+      });
+    },
+    onError: (error) => {
+      console.error('Update profile mutation error:', error);
+    },
+  });
+
+  const { mutateAsync: mutateChangePassword } = useApiMutation(changePassword, {
+    showSuccessToast: false,
+    onSuccess: (response) => {
+      console.log('Change password mutation success:', response);
+    },
+    onError: (error) => {
+      console.error('Change password mutation error:', error);
+    },
+  });
 
   const sectionColumns = width >= SECTION_GRID_BREAKPOINT ? 2 : 1;
   const sectionItemWidth =
@@ -47,10 +100,25 @@ export default function Settings() {
     setEditProfileModalVisible(true);
   };
 
-  const handleSaveProfile = (data: { fullName: string; phone: string }) => {
-    // TODO: Call API to update profile
-    // After API success, update userData in store
-    console.log('Profile updated:', data);
+  const handleSaveProfile = async (data: { fullName: string; phone: string }) => {
+    const response = await mutateUpdateProfile({
+      companyName: data.fullName,
+      phone: data.phone,
+      address: undefined,
+      gstNumber: undefined,
+    });
+
+    const res = response as { success?: boolean; message?: string };
+
+    if (!res || !res.success) {
+      console.log('Update profile failed:', res);
+      return {
+        success: false,
+        message: res?.message || 'Profile update failed',
+      };
+    }
+
+    return { success: true };
   };
 
   const handleChangePassword = async () => {
@@ -60,13 +128,27 @@ export default function Settings() {
     setChangePasswordModalVisible(true);
   };
 
-  const handleUpdatePassword = (data: {
+  const handleUpdatePassword = async (data: {
     currentPassword: string;
     newPassword: string;
     confirmPassword: string;
   }) => {
-    // TODO: Call API to update password
-    console.log('Password updated');
+    const response = await mutateChangePassword({
+      currentPassword: data.currentPassword,
+      newPassword: data.newPassword,
+    });
+
+    const res = response as { success?: boolean; message?: string };
+
+    if (!res || !res.success) {
+      console.log('Change password failed:', res);
+      return {
+        success: false,
+        message: res?.message || 'Password update failed',
+      };
+    }
+
+    return { success: true };
   };
 
   const handleLogout = async () => {

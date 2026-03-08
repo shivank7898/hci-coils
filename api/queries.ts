@@ -1,7 +1,7 @@
 import { apiRequest } from "@/helper/apiHelper";
 import { buildQueryString } from "@/helper/queryParamsHelper";
 import { GetCartResponse, GetProductsParams, Product, ProductsApiResponse } from "@/types";
-import { CART_ENDPOINT, PRODUCTS_ENDPOINT } from "./endpoints";
+import { CART_ENDPOINT, GET_PROFILE_ENDPOINT, PRODUCTS_ENDPOINT } from "./endpoints";
 
 // Get all products
 export const getProducts = async (params: GetProductsParams = {}) => {
@@ -64,6 +64,34 @@ export const getCart = async () => {
       action: 'get',
     },
   });
+
+  return response;
+};
+
+// Get profile
+export const getProfile = async () => {
+  const response = await apiRequest<{
+    success: boolean;
+    message?: string;
+    user?: {
+      id: number;
+      companyName: string;
+      email: string;
+      phone: string;
+      gstNumber: string | null;
+      address: string | null;
+      role: string;
+      status: number;
+      createdAt: string;
+      updatedAt: string;
+    };
+  }>({
+    url: GET_PROFILE_ENDPOINT,
+    method: 'GET',
+    showErrorToast: false,
+  });
+
+  console.log('getProfile response:', response);
 
   return response;
 };
